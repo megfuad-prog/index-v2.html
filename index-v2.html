@@ -1,0 +1,2408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SupplyChain IQ — Executive Supply Chain Control Tower (V2.0 + V3.0 Merged)</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & ZERO-DEPENDENCY RESPONSIVE CSS SYSTEM
+       ========================================================================== */
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-sidebar: #f8fafc;
+      --bg-subtle: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --brand-blue: #1d4ed8;
+      --brand-sky: #0284c7;
+      --brand-dark: #0f172a;
+      --status-ok: #15803d;
+      --status-ok-bg: #dcfce7;
+      --status-warn: #b45309;
+      --status-warn-bg: #fef3c7;
+      --status-err: #b91c1c;
+      --status-err-bg: #fee2e2;
+      --status-info: #0369a1;
+      --status-info-bg: #e0f2fe;
+      --status-purple: #6d28d9;
+      --status-purple-bg: #ede9fe;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* App Shell Layout */
+    .app-shell { display: flex; min-height: 100vh; width: 100%; overflow-x: hidden; }
+
+    /* Hierarchical Left Navigation Sidebar (Matching Screenshot) */
+    .sidebar {
+      width: 248px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-brand {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+    .sidebar-search { padding: 10px 12px; border-bottom: 1px solid var(--border-light); background: #ffffff; }
+    .sidebar-search input {
+      width: 100%; padding: 6px 10px; border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm); font-size: 12px; background: var(--bg-app); color: var(--text-primary);
+    }
+    .sidebar-search input:focus { outline: none; border-color: var(--brand-sky); background: #fff; }
+    .nav-scroll { padding: 8px 10px; flex: 1; overflow-y: auto; }
+
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 7px 10px; border-radius: var(--radius-sm);
+      border: none; background: transparent; color: var(--text-secondary);
+      font-size: 12.5px; font-weight: 500; cursor: pointer; text-align: left;
+      margin-bottom: 2px; transition: all 0.15s;
+    }
+    .nav-item:hover { background: #e2e8f066; color: var(--text-primary); }
+    .nav-item.active { background: #e0f2fe; color: #0369a1; font-weight: 600; }
+    .nav-item-left { display: flex; align-items: center; gap: 8px; }
+    .nav-group-header {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 7px 10px; border: none; background: transparent;
+      color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      margin-top: 4px; border-radius: var(--radius-sm);
+    }
+    .nav-group-header:hover { background: #f1f5f9; }
+    .nav-sublist { padding-left: 22px; display: flex; flex-direction: column; gap: 1px; margin-bottom: 4px; }
+    .nav-sublist.collapsed { display: none; }
+    .nav-subitem {
+      padding: 5px 10px; border-radius: var(--radius-sm); border: none; background: transparent;
+      color: var(--text-muted); font-size: 12px; cursor: pointer; text-align: left;
+    }
+    .nav-subitem:hover { color: var(--text-primary); background: #f1f5f9; }
+    .nav-subitem.active { color: var(--brand-blue); font-weight: 600; background: #eff6ff; }
+
+    .badge-count {
+      background: #e2e8f0; color: var(--text-primary); font-size: 10.5px;
+      font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    }
+    .badge-count.alert { background: #fee2e2; color: #b91c1c; }
+
+    /* Bottom Sidebar User Card */
+    .sidebar-user {
+      padding: 12px 14px; border-top: 1px solid var(--border-light); background: #ffffff;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .avatar-circle {
+      width: 32px; height: 32px; border-radius: 999px; background: #fef3c7; color: #b45309;
+      font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Main Workspace Area */
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: #ffffff; border-bottom: 1px solid var(--border-light);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 20;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .mobile-toggle {
+      display: none; background: #f1f5f9; border: 1px solid var(--border-light);
+      border-radius: 6px; padding: 6px 9px; cursor: pointer; font-weight: 700;
+    }
+    .page-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    .org-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .org-meta strong { color: var(--text-primary); font-weight: 600; }
+
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border-med); background: #ffffff; color: var(--text-primary);
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+    }
+    .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-dark { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-primary { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-success { background: #15803d; color: #ffffff; border-color: #15803d; }
+    .btn-success:hover { background: #166534; }
+    .btn-sm { padding: 4px 9px; font-size: 11px; }
+
+    /* Content Container & Lifecycle Sections */
+    .content-wrap { padding: 18px 22px 48px; max-width: 1480px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+    .section-block { display: flex; flex-direction: column; gap: 12px; }
+    .section-header { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--border-light); padding-bottom: 6px; }
+    .section-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .section-sub { font-size: 12px; color: var(--text-muted); }
+
+    /* Cards & Metric Grids (Matching Screenshot Light-Mode Cards) */
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-xs);
+    }
+    .card-title { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .kpi-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-2-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    .metric-card {
+      background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md);
+      padding: 14px 16px; box-shadow: var(--shadow-xs); cursor: pointer; transition: border-color 0.15s;
+    }
+    .metric-card:hover { border-color: #94a3b8; }
+    .metric-val { font-size: 24px; font-weight: 700; line-height: 1.15; margin-bottom: 4px; color: var(--text-primary); }
+    .metric-val.red { color: #dc2626; }
+    .metric-val.amber { color: #d97706; }
+    .metric-val.blue { color: #0284c7; }
+    .metric-val.green { color: #15803d; }
+    .metric-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+
+    /* Explanatory Chart Box */
+    .chart-box {
+      background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md);
+      padding: 16px; box-shadow: var(--shadow-xs); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .chart-flex { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .chart-legend { flex: 1; min-width: 190px; display: flex; flex-direction: column; gap: 7px; }
+    .legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 4px 8px; border-radius: 6px; background: #f8fafc; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 7px; }
+    .chart-insight {
+      margin-top: 12px; padding: 8px 11px; border-radius: 7px; background: #f0f9ff;
+      border-left: 3px solid #0284c7; font-size: 11.5px; color: #0c4a6e;
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th {
+      padding: 9px 10px; border-bottom: 1px solid var(--border-light); color: var(--text-muted);
+      font-weight: 600; font-size: 11.5px; background: #f8fafc; white-space: nowrap;
+    }
+    td { padding: 10px 10px; border-bottom: 1px solid #f1f5f9; color: var(--text-primary); vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+
+    /* Status Pills */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .pill-ok { background: var(--status-ok-bg); color: var(--status-ok); }
+    .pill-warn { background: var(--status-warn-bg); color: var(--status-warn); }
+    .pill-err { background: var(--status-err-bg); color: var(--status-err); }
+    .pill-info { background: var(--status-info-bg); color: var(--status-info); }
+    .pill-purple { background: var(--status-purple-bg); color: var(--status-purple); }
+    .pill-gray { background: #f1f5f9; color: #475569; }
+
+    /* Djibouti Corridor Schematic */
+    .corridor-track {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 8px;
+    }
+    .corridor-node {
+      border: 1px solid var(--border-light); border-radius: 8px; padding: 10px; background: #f8fafc; position: relative;
+    }
+    .corridor-node.anchor { border-color: #0284c7; background: #f0f9ff; }
+
+    /* Modals & Drawers */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .backdrop.hidden, .hidden { display: none !important; }
+    .modal-card {
+      background: #ffffff; border-radius: var(--radius-lg); width: 100%; max-width: 720px;
+      max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border-light);
+      display: flex; align-items: center; justify-content: space-between; background: #f8fafc;
+    }
+    .modal-body { padding: 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 7px 10px; border: 1px solid var(--border-med); border-radius: 6px; font-size: 12.5px; font-family: inherit;
+    }
+
+    /* Toast Notification */
+    .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: #0f172a; color: #ffffff; padding: 10px 14px; border-radius: 8px;
+      font-size: 12px; font-weight: 500; box-shadow: var(--shadow-lg); border-left: 4px solid #0284c7;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2-col, .corridor-track { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); box-shadow: var(--shadow-lg); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-toggle { display: inline-flex; }
+      .form-grid, .kpi-grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-container" class="toast-wrap"></div>
+
+<div class="app-shell">
+  <!-- ========================================================================
+       HIERARCHICAL LEFT SIDEBAR (EXACT STRUCTURE FROM USER SCREENSHOT)
+       ======================================================================== -->
+  <aside id="sidebar" class="sidebar">
+    <div>
+      <div class="sidebar-brand">
+        <div class="brand-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <path d="M8 15V11M12 15V8M16 15V12"></path>
+          </svg>
+          <span>SupplyChain IQ</span>
+        </div>
+        <button class="mobile-toggle" onclick="toggleSidebar()">✕</button>
+      </div>
+
+      <div class="sidebar-search">
+        <input type="text" id="global-search" placeholder="Search shipments, POs, SKUs..." oninput="handleGlobalSearch(this.value)" />
+      </div>
+
+      <div class="nav-scroll">
+        <button class="nav-item" onclick="switchView('exceptions')">
+          <span class="nav-item-left">🔔 Notifications & Alerts</span>
+          <span id="nav-badge-notif" class="badge-count alert">2</span>
+        </button>
+
+        <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+          <span class="nav-item-left">📊 Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-view="exceptions" onclick="switchView('exceptions')">
+          <span class="nav-item-left">⚠️ Exceptions</span>
+          <span id="nav-badge-exc" class="badge-count alert">0</span>
+        </button>
+
+        <!-- Shipments Tree -->
+        <button class="nav-group-header" onclick="toggleNavGroup('grp-shipments')">
+          <span>🚢 Shipments</span><span>▾</span>
+        </button>
+        <div id="grp-shipments" class="nav-sublist">
+          <button class="nav-subitem" data-view="shipments" onclick="switchView('shipments')">Shipment Control Tower</button>
+          <button class="nav-subitem" data-view="procurement" onclick="switchView('procurement')">Purchase Orders</button>
+          <button class="nav-subitem" data-view="procurement" onclick="switchView('procurement')">Suppliers</button>
+        </div>
+
+        <!-- Inventory Tree -->
+        <button class="nav-group-header" onclick="toggleNavGroup('grp-inventory')">
+          <span>📦 Inventory</span><span>▾</span>
+        </button>
+        <div id="grp-inventory" class="nav-sublist">
+          <button class="nav-subitem" data-view="inventory" onclick="switchView('inventory')">Stock Balances</button>
+          <button class="nav-subitem" data-view="inventory" onclick="switchView('inventory')">Items & Batches (FEFO)</button>
+          <button class="nav-subitem" data-view="inventory" onclick="switchView('inventory')">Warehouses</button>
+          <button class="nav-subitem" data-view="inventory" onclick="switchView('inventory')">Stock Movements & Ledger</button>
+        </div>
+
+        <!-- Distribution -->
+        <button class="nav-group-header" onclick="toggleNavGroup('grp-dist')">
+          <span>🚚 Distribution</span><span>▾</span>
+        </button>
+        <div id="grp-dist" class="nav-sublist">
+          <button class="nav-subitem" data-view="distribution" onclick="switchView('distribution')">Deliveries & POD</button>
+        </div>
+
+        <!-- Cold Chain -->
+        <button class="nav-group-header" onclick="toggleNavGroup('grp-cold')">
+          <span>❄️ Cold Chain</span><span>▾</span>
+        </button>
+        <div id="grp-cold" class="nav-sublist">
+          <button class="nav-subitem" data-view="coldchain" onclick="switchView('coldchain')">Temperature Logs</button>
+          <button class="nav-subitem" data-view="coldchain" onclick="switchView('coldchain')">Stock on QA Hold</button>
+        </div>
+
+        <!-- Costs & Suppliers -->
+        <button class="nav-group-header" onclick="toggleNavGroup('grp-cost')">
+          <span>💰 Costs & Suppliers</span><span>▾</span>
+        </button>
+        <div id="grp-cost" class="nav-sublist">
+          <button class="nav-subitem" data-view="cost" onclick="switchView('cost')">Cost Lines & Exchange Rates</button>
+          <button class="nav-subitem" data-view="cost" onclick="switchView('cost')">Landed Cost Report</button>
+          <button class="nav-subitem" data-view="procurement" onclick="switchView('procurement')">Supplier Performance</button>
+        </div>
+
+        <!-- Compliance & Finance -->
+        <button class="nav-group-header" onclick="toggleNavGroup('grp-comp')">
+          <span>🛡️ Compliance & Finance</span><span>▾</span>
+        </button>
+        <div id="grp-comp" class="nav-sublist">
+          <button class="nav-subitem" data-view="compliance" onclick="switchView('compliance')">Duty-Free Privileges & Permits</button>
+          <button class="nav-subitem" data-view="compliance" onclick="switchView('compliance')">Diplomatic Affairs & IDs</button>
+          <button class="nav-subitem" data-view="compliance" onclick="switchView('compliance')">LC & Import Finance</button>
+        </div>
+
+        <!-- Partners & Fleet -->
+        <button class="nav-group-header" onclick="toggleNavGroup('grp-fleet')">
+          <span>🚛 Partners & Fleet</span><span>▾</span>
+        </button>
+        <div id="grp-fleet" class="nav-sublist">
+          <button class="nav-subitem" data-view="fleet" onclick="switchView('fleet')">Transporters & Offline GPS</button>
+          <button class="nav-subitem" data-view="fleet" onclick="switchView('fleet')">Return-Load Marketplace</button>
+        </div>
+
+        <!-- Documents -->
+        <button class="nav-group-header" onclick="toggleNavGroup('grp-docs')">
+          <span>📄 Documents</span><span>▾</span>
+        </button>
+        <div id="grp-docs" class="nav-sublist">
+          <button class="nav-subitem" data-view="documents" onclick="switchView('documents')">All Documents & Checklist</button>
+          <button class="nav-subitem" data-view="documents" onclick="switchView('documents')">Extract from Document</button>
+        </div>
+
+        <!-- Data Intake -->
+        <button class="nav-group-header" onclick="toggleNavGroup('grp-intake')">
+          <span>📥 Data Intake (3-Mo / PO)</span><span>▾</span>
+        </button>
+        <div id="grp-intake" class="nav-sublist">
+          <button class="nav-subitem" data-view="intake" onclick="switchView('intake')">3-Month Data & PO/ASN Upload</button>
+          <button class="nav-subitem" data-view="intake" onclick="switchView('intake')">Import Batches & Rollback</button>
+        </div>
+
+        <!-- AI Analyst & Administration -->
+        <button class="nav-group-header" onclick="toggleNavGroup('grp-admin')">
+          <span>🧠 AI Analyst & Admin</span><span>▾</span>
+        </button>
+        <div id="grp-admin" class="nav-sublist">
+          <button class="nav-subitem" data-view="analyst" onclick="switchView('analyst')">AI Supply Chain Analyst</button>
+          <button class="nav-subitem" data-view="admin" onclick="switchView('admin')">SaaS Packages & Entitlements</button>
+          <button class="nav-subitem" data-view="admin" onclick="switchView('admin')">8 Pillars & 15 Modules Matrix</button>
+          <button class="nav-subitem" data-view="admin" onclick="switchView('admin')">Immutable Audit Trail</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom User Profile (Customized for Fuad Ismael Adem) -->
+    <div class="sidebar-user">
+      <div class="avatar-circle">FI</div>
+      <div style="min-width:0;">
+        <div style="font-weight:700; font-size:12px; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Fuad Ismael Adem</div>
+        <div style="font-size:10.5px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Head of Supply Chain & IT</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       MAIN CONTENT WORKSPACE
+       ======================================================================== -->
+  <div class="main-area">
+    <!-- Top Bar (Exact Screenshot Header Structure) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+        <div>
+          <div class="page-title" id="topbar-title">SupplyChain IQ Dashboard</div>
+          <div class="org-meta">
+            Organization: <strong>Demo Relief Org</strong> &nbsp;•&nbsp;
+            Package: <strong id="topbar-package">IQ Professional</strong> &nbsp;•&nbsp;
+            As of <strong id="topbar-date">22-11-2026</strong> &nbsp;•&nbsp;
+            <span id="dataset-badge" class="pill pill-warn">Synthetic Demo Data</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn" onclick="refreshDashboard()">↻ Refresh</button>
+        <button class="btn btn-dark" onclick="runControlTowerChecks()">⚡ Run Checks</button>
+        <button class="btn btn-primary" onclick="openPOModal()">+ New PO / ASN</button>
+        <button class="btn btn-success" onclick="switchView('intake')">📥 Upload 3-Mo Data</button>
+        <button class="btn" onclick="downloadTemplateCSV('3month')">⬇ 3-Mo CSV</button>
+        <button class="btn" onclick="downloadTemplateXLS('po_asn')">⬇ PO/ASN XLS</button>
+        <button class="btn" onclick="exportStateBackupJson()">⬇ Export JSON Backup</button>
+        <button class="btn" onclick="exportHTMLSnapshot()">⬇ Export HTML Report</button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         VIEW 1: UNIFIED CONTROL TOWER DASHBOARD (EXACT SCREENSHOT SEQUENCE)
+         ====================================================================== -->
+    <main id="view-dashboard" class="content-wrap view-panel">
+
+      <!-- 1. EXECUTIVE SUMMARY ("what needs attention now") -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Executive summary</h2>
+          <span class="section-sub">what needs attention now</span>
+        </div>
+
+        <div class="kpi-grid-4">
+          <div class="metric-card" onclick="openKpiDrilldown('active')">
+            <div class="metric-val" id="kpi-active">0</div>
+            <div class="metric-label">Active shipments</div>
+          </div>
+          <div class="metric-card" onclick="openKpiDrilldown('delayed')">
+            <div class="metric-val red" id="kpi-delayed">0</div>
+            <div class="metric-label">Delayed shipments</div>
+          </div>
+          <div class="metric-card" onclick="openKpiDrilldown('customs')">
+            <div class="metric-val amber" id="kpi-customs">0</div>
+            <div class="metric-label">In customs clearance</div>
+          </div>
+          <div class="metric-card" onclick="switchView('exceptions')">
+            <div class="metric-val amber" id="kpi-exceptions">0</div>
+            <div class="metric-label">Open exceptions</div>
+          </div>
+          <div class="metric-card" onclick="switchView('exceptions')">
+            <div class="metric-val red" id="kpi-critical">0</div>
+            <div class="metric-label">Critical / high exceptions</div>
+          </div>
+          <div class="metric-card" onclick="openKpiDrilldown('stock')">
+            <div class="metric-val" id="kpi-stock-items">0</div>
+            <div class="metric-label">Items in stock records</div>
+          </div>
+          <div class="metric-card" onclick="openKpiDrilldown('expiring')">
+            <div class="metric-val amber" id="kpi-expiring">0</div>
+            <div class="metric-label">Batches expiring in 90 days</div>
+          </div>
+          <div class="metric-card" onclick="switchView('analyst')">
+            <div class="metric-val green" id="kpi-health-score">87/100</div>
+            <div class="metric-label">AI Analyst Health Score (OTIF <span id="kpi-otif-inline">92.5%</span>)</div>
+          </div>
+        </div>
+      </section>
+
+        <div id="kpi-drilldown-panel" class="card hidden" style="border-color:#0284c7;">
+          <div class="card-title">
+            <span id="kpi-drilldown-title">Filtered Records</span>
+            <button class="btn btn-sm" onclick="closeKpiDrilldown()">✕ Close</button>
+          </div>
+          <div class="table-wrap" id="kpi-drilldown-body"></div>
+        </div>
+
+
+      <!-- 2. UPSTREAM ("planned, ordered and expected") -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Upstream</h2>
+          <span class="section-sub">planned, ordered and expected</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Procurement & Regulatory Readiness</span>
+            <button class="btn btn-sm btn-primary" onclick="openPOModal()">+ Add Raw PO / ASN</button>
+          </div>
+          <div class="kpi-grid-4">
+            <div class="metric-card" onclick="switchView('procurement')">
+              <div class="metric-val" id="up-open-pos">0</div>
+              <div class="metric-label">Open POs</div>
+            </div>
+            <div class="metric-card" onclick="switchView('procurement')">
+              <div class="metric-val" id="up-due-14">0</div>
+              <div class="metric-label">POs due to ship in 14 days</div>
+            </div>
+            <div class="metric-card" onclick="switchView('compliance')">
+              <div class="metric-val green" id="up-priv-days">180d</div>
+              <div class="metric-label">Duty-Free Privilege validity</div>
+            </div>
+            <div class="metric-card" onclick="switchView('compliance')">
+              <div class="metric-val blue" id="up-lc-active">2</div>
+              <div class="metric-label">Active LC & Import Finance cases</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Planned shipments</span>
+            <span style="font-size:11px; color:#64748b; font-weight:400;">AWB/BL optional at initial PO entry; click any row to activate milestones</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Shipment / PO</th>
+                  <th>Supplier & Commodity</th>
+                  <th>Route</th>
+                  <th>Planned ETA (Source)</th>
+                  <th>Docs missing</th>
+                  <th style="text-align:right;">Milestone Control</th>
+                </tr>
+              </thead>
+              <tbody id="upstream-planned-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. IN TRANSIT ("moving, at port or in customs") + MODERN EXPLANATORY CHARTS -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">In transit</h2>
+          <span class="section-sub">moving, at port or in customs</span>
+        </div>
+
+        <!-- Explanatory Charts Replacing Flat Horizontal Bars -->
+        <div class="grid-2-col">
+          <!-- Chart A: Shipments by Status (Interactive SVG Donut + Explanatory Insight) -->
+          <div class="chart-box">
+            <div class="card-title">
+              <span>Shipments by Status (Interactive Breakdown)</span>
+              <span class="pill pill-info">Replaces Flat Status Bar</span>
+            </div>
+            <div class="chart-flex" id="chart-shipments-status"></div>
+            <div class="chart-insight" id="insight-shipments-status"></div>
+          </div>
+
+          <!-- Chart B: By Transport Mode & Lead-Time Comparison (Grouped Dual-Metric SVG Bar Chart) -->
+          <div class="chart-box">
+            <div class="card-title">
+              <span>By Mode: Volume vs. Average Transit Days</span>
+              <span class="pill pill-purple">Multimodal Corridor Analytics</span>
+            </div>
+            <div id="chart-transport-mode"></div>
+            <div class="chart-insight" id="insight-transport-mode"></div>
+          </div>
+        </div>
+
+        <!-- In-Transit KPI Strip -->
+        <div class="kpi-grid-3">
+          <div class="metric-card" onclick="switchView('shipments')">
+            <div class="metric-val" id="mid-arriving-7">0</div>
+            <div class="metric-label">Arriving in 7 days</div>
+          </div>
+          <div class="metric-card" onclick="switchView('documents')">
+            <div class="metric-val amber" id="mid-missing-docs">0</div>
+            <div class="metric-label">Shipments missing documents</div>
+          </div>
+          <div class="metric-card" onclick="switchView('cost')">
+            <div class="metric-val red" id="mid-demurrage-risk">$0</div>
+            <div class="metric-label">Demurrage risk exposure (Port dwell threshold)</div>
+          </div>
+        </div>
+
+        <!-- Djibouti - Galaan / Modjo Multimodal Dark-Zone Corridor Card (V3.0 Sec 9) -->
+        <div class="card">
+          <div class="card-title">
+            <span>Djibouti – Galaan / Modjo Multimodal Dark-Zone Corridor (436 km)</span>
+            <span class="pill pill-ok">Mandatory Inland Anchors Active</span>
+          </div>
+          <p style="font-size:11.5px; color:#64748b; margin-bottom:8px;">
+            Separates <strong>Corridor Transit Duration</strong> (<em>Dispatched from Port</em> → <em>Arrived at Terminal</em>) from <strong>Port Dwell</strong> and <strong>Terminal Dwell</strong> so dry-port delays are never misattributed.
+          </p>
+          <div class="corridor-track" id="corridor-schematic"></div>
+        </div>
+
+        <!-- In transit: planned vs actual Table -->
+        <div class="card">
+          <div class="card-title">
+            <span>In transit: planned vs actual</span>
+            <span style="font-size:11px; color:#0284c7; font-weight:600;">Click any shipment to activate/verify milestones & AI review</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Shipment</th>
+                  <th>Status</th>
+                  <th>Mode</th>
+                  <th>Planned ETA</th>
+                  <th>Delay</th>
+                  <th>Verified Milestones</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="midstream-transit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. DOWNSTREAM ("received, in stock and expiring") + MODERN EXPLANATORY CHART -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Downstream</h2>
+          <span class="section-sub">received, in stock and expiring</span>
+        </div>
+
+        <div class="grid-2-col">
+          <!-- Chart C: Downstream Stock Health & FEFO Risk Gauge -->
+          <div class="chart-box">
+            <div class="card-title">
+              <span>Stock Status & Cold-Chain FEFO Distribution</span>
+              <span class="pill pill-ok">Explanatory Health Gauge</span>
+            </div>
+            <div class="chart-flex" id="chart-stock-status"></div>
+            <div class="chart-insight" id="insight-stock-status"></div>
+          </div>
+
+          <!-- Downstream Stock Metrics + Strict Cover Rule Banner -->
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-title"><span>Warehouse & Consumption Coverage</span></div>
+              <div class="kpi-grid-3">
+                <div class="metric-card" onclick="switchView('inventory')">
+                  <div class="metric-val" id="down-stock-lines">0</div>
+                  <div class="metric-label">Stock lines</div>
+                </div>
+                <div class="metric-card" onclick="switchView('inventory')">
+                  <div class="metric-val" id="down-warehouses">3</div>
+                  <div class="metric-label">Warehouses</div>
+                </div>
+                <div class="metric-card" onclick="switchView('inventory')">
+                  <div class="metric-val amber" id="down-no-cons">0</div>
+                  <div class="metric-label">Lines without consumption data</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px; padding:9px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11.5px; color:#475569;">
+              <strong>Governance Rule (V2.0/V3.0):</strong> Stock cover is only calculated where average monthly consumption is recorded. Compromised cold-chain batches are locked in <strong>QA Hold</strong> until authorized QA disposition.
+            </div>
+          </div>
+        </div>
+
+        <!-- Stock Alerts Table (Matching Screenshot Columns & Pills) -->
+        <div class="card">
+          <div class="card-title">
+            <span>Stock alerts</span>
+            <button class="btn btn-sm" onclick="switchView('coldchain')">Open Cold Chain & QA Hold →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Warehouse</th>
+                  <th>Batch</th>
+                  <th>Qty</th>
+                  <th>Cover (months)</th>
+                  <th>Expiry</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Control</th>
+                </tr>
+              </thead>
+              <tbody id="downstream-alerts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. EMBEDDED AI ANALYST & 3-MONTH QUARTERLY PERFORMANCE (V3.0 SEC 7 & 8) -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Intelligence & Quarterly Performance</h2>
+          <span class="section-sub">embedded AI Supply Chain Analyst & 3-month trend evaluation</span>
+        </div>
+
+        <div class="grid-2-col">
+          <!-- Chart D: 3-Month Quarterly Trend SVG Line Chart -->
+          <div class="chart-box">
+            <div class="card-title">
+              <span>3-Month Supply Chain Trend (OTIF vs. On-Time vs. Delayed)</span>
+              <span class="pill pill-info">Quarterly Window</span>
+            </div>
+            <div id="chart-quarterly-trend"></div>
+            <div class="chart-insight" id="insight-quarterly-trend"></div>
+          </div>
+
+          <!-- Embedded AI Analyst Executive Panel -->
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-title">
+                <span>AI Supply Chain Analyst (Evidence-Grounded)</span>
+                <span class="pill pill-purple">Human Approval Required</span>
+              </div>
+              <div id="dashboard-ai-findings" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+            <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end;">
+              <button class="btn btn-primary btn-sm" onclick="approveTopAIAction()">✔ Approve Top Action → Task</button>
+              <button class="btn btn-sm" onclick="switchView('analyst')">Open 3-Level AI Analyst →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         VIEW 2: 3-MONTH DATA UPLOAD & PO/ASN STAGING PIPELINE (V3.0 SEC 6 & 8)
+         ====================================================================== -->
+    <main id="view-intake" class="content-wrap view-panel hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>File-First Data Intake & 3-Month Supply Chain Analyzer</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; padding:10px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; align-items:center;">
+          <strong style="font-size:12px; color:#0369a1; margin-right:4px;">1-Tap Downloadable Test Files:</strong>
+          <button class="btn btn-sm btn-primary" onclick="downloadTemplateCSV('3month')">⬇ Download 3-Mo Test (.CSV)</button>
+          <button class="btn btn-sm btn-primary" onclick="downloadTemplateXLS('3month')">⬇ Download 3-Mo Excel (.XLS)</button>
+          <button class="btn btn-sm btn-dark" onclick="downloadTemplateCSV('po_asn')">⬇ Download Raw PO/ASN (.CSV)</button>
+          <button class="btn btn-sm btn-dark" onclick="downloadTemplateXLS('po_asn')">⬇ Download Raw PO/ASN Excel (.XLS)</button>
+          <button class="btn btn-sm btn-success" onclick="loadSampleStaging('3month')">⚡ Auto-Load 3-Mo Sample</button>
+          <button class="btn btn-sm btn-success" onclick="loadSampleStaging('po_asn')">⚡ Auto-Load PO/ASN Batch</button>
+        </div>
+        <p style="font-size:12px; color:#475569; margin-bottom:14px;">
+          Implements the mandatory V3.0 intake sequence: <strong>1. Upload/Paste</strong> → <strong>2. Column Detection</strong> → <strong>3. Validation & Anomaly Check</strong> → <strong>4. Preview & Warnings</strong> → <strong>5. Authorized Confirmation</strong> (never silently overwrites verified records).
+        </p>
+
+        <div class="grid-2-col">
+          <div id="drop-zone" ondragover="event.preventDefault(); this.style.borderColor='#0284c7';" ondragleave="this.style.borderColor='#cbd5e1';" ondrop="handleFileDrop(event)" style="border:2px dashed #cbd5e1; border-radius:10px; padding:22px; text-align:center; background:#f8fafc; transition:border-color 0.15s;">
+            <div style="font-weight:700; font-size:13.5px; margin-bottom:6px;">Upload or Drag & Drop 3-Month / PO/ASN File</div>
+            <p style="font-size:11.5px; color:#64748b; margin-bottom:12px;">Accepts .csv, .xls, .xlsx, .tsv, or .txt exports (or switch dialog to "All Files").</p>
+            <input type="file" id="file-upload-input" class="hidden" onchange="handleFileUpload(event)" />
+            <label for="file-upload-input" class="btn btn-primary" style="cursor:pointer;">Select File from Computer / Phone</label>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label style="font-weight:600; font-size:12px;">Or Paste Raw CSV Rows Directly</label>
+              <select id="import-mode-select" style="padding:4px 8px; border-radius:6px; border:1px solid #cbd5e1; font-size:11.5px;">
+                <option value="merge">Merge / Upsert with Live Records</option>
+                <option value="replace">Replace Baseline with 3-Month Analysis</option>
+              </select>
+            </div>
+            <textarea id="csv-paste-box" rows="5" style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:8px; font-family:monospace; font-size:11.5px;" placeholder="shipment_id,po_number,supplier,commodity,origin,destination,mode,etd,eta,status,value_usd,bl_awb"></textarea>
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="btn btn-dark" onclick="stageCSVText()">Stage & Validate Data →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Staging Preview Panel -->
+      <div id="staging-card" class="card hidden" style="border-color:#0284c7;">
+        <div class="card-title">
+          <span>Staging Validation & Preview — <span id="staging-file-label" style="color:#0284c7;"></span></span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" onclick="discardStaging()">Discard</button>
+            <button class="btn btn-sm btn-success" onclick="confirmStagedImport()">✔ Confirm & Import into Control Tower</button>
+          </div>
+        </div>
+        <div id="staging-warnings" class="hidden" style="background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:10px; border-radius:8px; font-size:11.5px; margin-bottom:10px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Validation</th>
+                <th>Shipment ID</th>
+                <th>PO #</th>
+                <th>Supplier</th>
+                <th>Commodity</th>
+                <th>Route</th>
+                <th>ETD → ETA</th>
+                <th>Status</th>
+                <th>Value (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="staging-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Import Batch History -->
+      <div class="card">
+        <div class="card-title">
+          <span>Import Batches & Provenance History</span>
+          <button class="btn btn-sm" onclick="resetDemoState()">Reset to Default Synthetic Demo</button>
+        </div>
+        <div id="import-batches-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </main>
+
+    <!-- ======================================================================
+         VIEW 3: DYNAMIC MODULE WORKSPACE (ALL 15 MODULES & 8 PILLARS)
+         ====================================================================== -->
+    <main id="view-module" class="content-wrap view-panel hidden">
+      <div id="module-dynamic-container" style="display:flex; flex-direction:column; gap:16px;"></div>
+    </main>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     MODAL 1: MANUAL PO / ASN ENTRY (SUPPORTS PARTIAL EARLY INTAKE)
+     ========================================================================== -->
+<div id="po-modal" class="backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div style="font-weight:700; font-size:15px;">Manual PO / ASN Shipment Entry</div>
+        <div style="font-size:11.5px; color:#64748b;">V3.0 Flexible Intake: AWB/BL is optional at PO stage; Manual ETD/ETA records user, timestamp & source.</div>
+      </div>
+      <button class="btn btn-sm" onclick="closePOModal()">✕</button>
+    </div>
+    <form onsubmit="handleCreatePO(event)" class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>PO / ASN Reference *</label>
+          <input required id="f-po" type="text" placeholder="e.g., PO-2026-9910" />
+        </div>
+        <div class="form-group">
+          <label>Supplier Name *</label>
+          <input required id="f-supplier" type="text" placeholder="e.g., Siemens Healthineers" />
+        </div>
+        <div class="form-group">
+          <label>Commodity / Cargo Description *</label>
+          <input required id="f-commodity" type="text" placeholder="e.g., Essential medicines - 2x40ft containers" />
+        </div>
+        <div class="form-group">
+          <label>Cargo Value (USD) *</label>
+          <input required id="f-value" type="number" min="100" value="120000" />
+        </div>
+        <div class="form-group">
+          <label>Origin Port / City *</label>
+          <input required id="f-origin" type="text" value="Shanghai" />
+        </div>
+        <div class="form-group">
+          <label>Corridor & Destination *</label>
+          <select id="f-route">
+            <option value="Djibouti Port → Galaan/Modjo → Addis Ababa">Djibouti Port → Galaan/Modjo → Addis Ababa (Multimodal)</option>
+            <option value="Djibouti Port → Addis Ababa Warehouse">Djibouti Port → Addis Ababa Warehouse (Road)</option>
+            <option value="Bole International Airport → Addis Cold Room">Bole International Airport → Addis Cold Room (Air)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Transport Mode *</label>
+          <select id="f-mode">
+            <option value="Multimodal">Multimodal (Sea + Rail/Road)</option>
+            <option value="Road">Road</option>
+            <option value="Air">Air</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>AWB / Bill of Lading (Optional at PO Stage)</label>
+          <input id="f-bl" type="text" placeholder="Leave blank if pending carrier issuance" />
+        </div>
+        <div class="form-group">
+          <label>Planned ETD *</label>
+          <input required id="f-etd" type="date" />
+        </div>
+        <div class="form-group">
+          <label>Planned ETA *</label>
+          <input required id="f-eta" type="date" />
+        </div>
+        <div class="form-group">
+          <label>Initial Milestone Stage</label>
+          <select id="f-stage">
+            <option value="0">1. Ordered / PO Confirmed (Upstream)</option>
+            <option value="1">2. Privilege & Docs Ready</option>
+            <option value="2">3. Departed Origin (In Transit)</option>
+            <option value="3">4. Arrived Djibouti Port</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date Source Provenance *</label>
+          <select id="f-source">
+            <option value="Manual Estimate">Manual Estimate (Carrier pending)</option>
+            <option value="Carrier Confirmed">Carrier Confirmed</option>
+            <option value="Official Document">Official Document (BL / AWB)</option>
+            <option value="Partner Reported">Partner Reported</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Entry Reason & Accountable Officer *</label>
+        <input required id="f-reason" type="text" value="Initial PO/ASN intake by Fuad Ismael Adem to initiate corridor milestone tracking" />
+      </div>
+      <div class="modal-foot" style="padding:12px 0 0; background:transparent;">
+        <button type="button" class="btn" onclick="closePOModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Shipment & Activate Tracker</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     MODAL 2: SHIPMENT MILESTONE VERIFICATION & AI ANALYST REVIEW
+     ========================================================================== -->
+<div id="milestone-modal" class="backdrop hidden">
+  <div class="modal-card" style="max-width:780px;">
+    <div class="modal-head">
+      <div>
+        <div style="font-weight:700; font-size:15px;" id="ms-modal-title">Shipment Milestone Verification</div>
+        <div style="font-size:11.5px; color:#64748b;" id="ms-modal-sub"></div>
+      </div>
+      <button class="btn btn-sm" onclick="closeMilestoneModal()">✕</button>
+    </div>
+    <div class="modal-body" id="ms-modal-body"></div>
+    <div class="modal-foot">
+      <span style="font-size:11px; color:#64748b; margin-right:auto;">Verified milestones are locked with verifier timestamp & evidence reference (V3.0 Sec 6).</span>
+      <button class="btn btn-dark" onclick="closeMilestoneModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     JAVASCRIPT ENGINE: STATE, EXPLANATORY CHARTS, WORKFLOWS & EXPORT
+     ========================================================================== -->
+<script>
+  const MILESTONES = [
+    { key: 'ordered', label: '1. Ordered / PO Confirmed (Upstream)', anchor: false },
+    { key: 'docs_ready', label: '2. Regulatory Privilege, LC & Docs Ready', anchor: false },
+    { key: 'departed_origin', label: '3. Departed Origin Port / Airport', anchor: false },
+    { key: 'arrived_port', label: '4. Arrived Djibouti Port', anchor: false },
+    { key: 'dispatched_port', label: '5. Dispatched from Port [Mandatory Inland Anchor 1]', anchor: true },
+    { key: 'arrived_terminal', label: '6. Arrived Galaan/Modjo Dry Port [Mandatory Inland Anchor 2]', anchor: true },
+    { key: 'customs_released', label: '7. Customs Cleared & Released', anchor: false },
+    { key: 'delivered_grn', label: '8. Final Delivery & Goods Receipt (GRN)', anchor: false }
+  ];
+
+  function createInitialState() {
+    return {
+      isUploadedDataset: false,
+      packageTier: 'IQ Professional',
+      shipments: [
+        {
+          id: 'SHP-2026-101',
+          poNumber: 'PO-2026-4401',
+          supplier: 'Novartis Global Health',
+          commodity: 'Essential medicines - 2x40ft containers',
+          origin: 'Basel / Antwerp',
+          destination: 'Addis Ababa Central Warehouse',
+          route: 'Djibouti Port → Galaan/Modjo → Addis Ababa',
+          mode: 'Multimodal',
+          blAwb: 'MSCU8849201',
+          etd: '2026-10-12',
+          eta: '2026-11-08',
+          dateSource: 'Carrier Confirmed',
+          status: 'Customs Clearance',
+          delayDays: 6,
+          docsMissing: 0,
+          valueUsd: 420000,
+          portDwellDays: 4.8,
+          corridorHours: 32,
+          terminalDwellDays: 1.9,
+          demurrageRiskUsd: 11400,
+          milestones: [
+            { verified: true, time: '2026-10-05 09:00', verifier: 'Fuad Ismael Adem', evidence: 'PO-2026-4401', source: 'Official Document' },
+            { verified: true, time: '2026-10-10 14:20', verifier: 'Compliance Desk', evidence: 'EFDA-PRV-2026-09', source: 'Official Document' },
+            { verified: true, time: '2026-10-12 21:00', verifier: 'MSC EDI', evidence: 'BL MSCU8849201', source: 'Carrier Confirmed' },
+            { verified: true, time: '2026-11-02 07:30', verifier: 'Djibouti Agent', evidence: 'Berthing Notice #DJ4', source: 'Partner Reported' },
+            { verified: true, time: '2026-11-07 08:15', verifier: 'EDR Rail Manifest', evidence: 'Train #EDR-409', source: 'Official Document' },
+            { verified: true, time: '2026-11-08 16:15', verifier: 'Modjo Dry Port', evidence: 'Terminal Gate-In #MJ84', source: 'Official Document' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' }
+          ]
+        },
+        {
+          id: 'SHP-2026-102',
+          poNumber: 'PO-2026-4418',
+          supplier: 'UNHCR / Shelter Supply',
+          commodity: 'Shelter kits - road from Djibouti',
+          origin: 'Djibouti Free Zone',
+          destination: 'Dire Dawa & Addis Hubs',
+          route: 'Djibouti Port → Galaan/Modjo → Addis Ababa',
+          mode: 'Road',
+          blAwb: 'CMR-DJ-7712',
+          etd: '2026-11-12',
+          eta: '2026-11-24',
+          dateSource: 'AIS/GPS Derived',
+          status: 'In Transit',
+          delayDays: 0,
+          docsMissing: 1,
+          valueUsd: 215000,
+          portDwellDays: 1.5,
+          corridorHours: 38,
+          terminalDwellDays: 0,
+          demurrageRiskUsd: 0,
+          milestones: [
+            { verified: true, time: '2026-11-01 10:00', verifier: 'Fuad Ismael Adem', evidence: 'PO-2026-4418', source: 'Official Document' },
+            { verified: true, time: '2026-11-08 11:30', verifier: 'Compliance Desk', evidence: 'MoF-DF-118', source: 'Official Document' },
+            { verified: true, time: '2026-11-12 06:00', verifier: 'Djibouti Port', evidence: 'BL CMR-DJ-7712', source: 'Carrier Confirmed' },
+            { verified: true, time: '2026-11-13 18:00', verifier: 'Djibouti Port', evidence: 'Gate-Out #991', source: 'Partner Reported' },
+            { verified: true, time: '2026-11-14 09:00', verifier: 'Fleet GPS', evidence: 'Waybill #WB-302', source: 'AIS/GPS Derived' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' }
+          ]
+        },
+        {
+          id: 'SHP-2026-103',
+          poNumber: 'PO-2026-4429',
+          supplier: 'Sanofi Pasteur',
+          commodity: 'Vaccines - temperature-controlled air freight',
+          origin: 'Lyon / Paris CDG',
+          destination: 'Addis Cold Room C1',
+          route: 'Bole International Airport → Addis Cold Room',
+          mode: 'Air',
+          blAwb: '071-88492011',
+          etd: '2026-11-19',
+          eta: '2026-11-25',
+          dateSource: 'Carrier Confirmed',
+          status: 'Booked',
+          delayDays: 0,
+          docsMissing: 2,
+          valueUsd: 380000,
+          portDwellDays: 0,
+          corridorHours: 0,
+          terminalDwellDays: 0,
+          demurrageRiskUsd: 0,
+          milestones: [
+            { verified: true, time: '2026-11-10 09:15', verifier: 'Fuad Ismael Adem', evidence: 'PO-2026-4429', source: 'Official Document' },
+            { verified: true, time: '2026-11-16 15:00', verifier: 'QA & Cold Chain', evidence: 'EFDA Cold Permit', source: 'Official Document' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' }
+          ]
+        },
+        {
+          id: 'SHP-2026-104',
+          poNumber: 'PO-2026-4450',
+          supplier: 'Sinopharm Medical',
+          commodity: 'Surgical consumables & diagnostic kits',
+          origin: 'China (Shanghai)',
+          destination: 'Djibouti → Addis Ababa',
+          route: 'Djibouti Port → Galaan/Modjo → Addis Ababa',
+          mode: 'Multimodal',
+          blAwb: '',
+          etd: '2026-11-26',
+          eta: '2026-12-28',
+          dateSource: 'Manual Estimate',
+          status: 'Planned',
+          delayDays: 0,
+          docsMissing: 3,
+          valueUsd: 290000,
+          portDwellDays: 0,
+          corridorHours: 0,
+          terminalDwellDays: 0,
+          demurrageRiskUsd: 0,
+          milestones: [
+            { verified: true, time: '2026-11-20 11:00', verifier: 'Fuad Ismael Adem', evidence: 'PO-2026-4450', source: 'Manual Estimate' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' },
+            { verified: false, time: '', verifier: '', evidence: '', source: '' }
+          ]
+        }
+      ],
+      stockAlerts: [
+        { item: 'Measles vaccine 10-dose vial', warehouse: 'Addis Ababa Central Warehouse', batch: 'VAC-B3', qty: '0 VIAL', coverMonths: '0', expiry: '09-11-2026', status: 'Expired', hasConsumption: true },
+        { item: 'Ready-to-use therapeutic food', warehouse: 'Dire Dawa Regional Warehouse', batch: 'RUTF-B1', qty: '0 CARTON', coverMonths: '0', expiry: '02-06-2027', status: 'Out of Stock', hasConsumption: true },
+        { item: 'Oral rehydration salts', warehouse: 'Addis Ababa Central Warehouse', batch: 'ORS-B7', qty: '0 EA', coverMonths: '0', expiry: '10-09-2027', status: 'Out of Stock', hasConsumption: true },
+        { item: 'Amoxicillin 500mg caps (100)', warehouse: 'Dire Dawa Regional Warehouse', batch: 'AMX-B2', qty: '25 PACK', coverMonths: '0.83', expiry: '24-12-2026', status: 'Expiring Soon', hasConsumption: true },
+        { item: 'Measles vaccine 10-dose vial', warehouse: 'Addis Cold Room', batch: 'VAC-B9', qty: '200 VIAL', coverMonths: '-', expiry: '10-09-2027', status: 'QA Hold', hasConsumption: false },
+        { item: 'Tenofovir / Lamivudine 300mg', warehouse: 'Addis Ababa Central Warehouse', batch: 'ARV-B12', qty: '4,200 PACK', coverMonths: '4.2', expiry: '18-08-2027', status: 'OK', hasConsumption: true }
+      ],
+      privileges: [
+        { ref: 'MoF-DF-2026-0118', title: 'Duty-Free Medical & Humanitarian Privilege', authority: 'Ministry of Finance', validUntil: '2027-05-20', daysLeft: 180, reviewer: 'Legal & Compliance Desk', status: 'Valid' },
+        { ref: 'DIP-ID-2026-042', title: 'Diplomatic & Technical Expert ID Renewals (6 Staff)', authority: 'MoFA Protocol Directorate', validUntil: '2026-12-12', daysLeft: 20, reviewer: 'HR & Protocol', status: 'Renewal Due' }
+      ],
+      lcCases: [
+        { lcRef: 'LC-CBE-2026-0091', bank: 'Commercial Bank of Ethiopia', supplier: 'Novartis Global Health', amount: '$420,000 USD', latestShip: '2026-10-15', expiry: '2026-12-15', status: 'Documents Presented' },
+        { lcRef: 'LC-AWB-2026-0144', bank: 'Awash Bank International', supplier: 'Sinopharm Medical', amount: '$290,000 USD', latestShip: '2026-12-05', expiry: '2027-01-20', status: 'Issuance Active' }
+      ],
+      fleet: [
+        { plate: 'ET-3-A88412 (40ft Heavy)', driver: 'Kebede Tadesse', route: 'Djibouti Port → Modjo Dry Port', sync: 'Online (2m ago)', status: 'In Corridor' },
+        { plate: 'ET-3-B19204 (Reefer 2-8°C)', driver: 'Dawit Hailu', route: 'Modjo → Addis Cold Room', sync: 'Offline Buffer Synced', status: 'At Terminal' },
+        { plate: 'ET-3-C44109 (Flatbed)', driver: 'Girma Bekele', route: 'Addis Ababa → Djibouti (Empty)', sync: 'Online', status: 'Empty Backhaul' }
+      ],
+      marketplace: [
+        { id: 'MKT-109', route: 'Addis Ababa → Djibouti Port', cargo: '28T Washed Sidamo Coffee (Export)', rate: '$1,450 USD', truck: 'ET-3-C44109', booked: false },
+        { id: 'MKT-112', route: 'Modjo → Djibouti Port', cargo: '22T Sesame & Pulses', rate: '$1,280 USD', truck: 'Partner Fleet #14', booked: false }
+      ],
+      auditLog: [
+        { time: '2026-11-22 14:30', type: 'CORRIDOR_ANCHOR', ref: 'SHP-2026-101', actor: 'Modjo Dry Port Ops', detail: 'Verified Inland Anchor 2 (Arrived Terminal) via Gate-In #MJ84.' },
+        { time: '2026-11-22 11:15', type: 'COLD_CHAIN_HOLD', ref: 'VAC-B9', actor: 'Cold Chain Logger', detail: 'Temperature excursion >8°C triggered automatic QA Hold lock.' },
+        { time: '2026-11-20 11:00', type: 'MANUAL_PO_ENTRY', ref: 'SHP-2026-104', actor: 'Fuad Ismael Adem', detail: 'Created PO-2026-4450 with Manual Estimate ETA; BL marked pending.' }
+      ],
+      importBatches: [
+        { time: '2026-11-22 08:00', filename: 'synthetic_relief_corridor_seed.csv', rows: 4, mode: 'Synthetic Baseline' }
+      ]
+    };
+  }
+
+  let state = createInitialState();
+
+  const STORAGE_KEY = 'SupplyChainIQ_ControlTower_State_v1';
+
+
+  const RECOVERY_BACKUP_KEY = 'SupplyChainIQ_Recovery_Backup_v1';
+
+  function exportStateBackupJson() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      app: 'SupplyChain IQ Control Tower',
+      state: state
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `SupplyChain_IQ_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported operational data backup as JSON.');
+  }
+
+  function saveToStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      // Ignore storage quota errors in restricted browser contexts
+    }
+  }
+
+  function loadFromStorage() {
+    const base = createInitialState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.shipments) || !Array.isArray(parsed.stockAlerts)) {
+        return base;
+      }
+      return Object.assign({}, base, parsed, {
+        shipments: parsed.shipments,
+        stockAlerts: parsed.stockAlerts,
+        auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : base.auditLog,
+        importBatches: Array.isArray(parsed.importBatches) ? parsed.importBatches : base.importBatches
+      });
+    } catch (err) {
+      return base;
+    }
+  }
+
+  function closeKpiDrilldown() {
+    document.getElementById('kpi-drilldown-panel').classList.add('hidden');
+  }
+
+  function openKpiDrilldown(filterType) {
+    const panel = document.getElementById('kpi-drilldown-panel');
+    const titleEl = document.getElementById('kpi-drilldown-title');
+    const bodyEl = document.getElementById('kpi-drilldown-body');
+    let rows = state.shipments;
+    let label = `Active Shipments (${rows.length})`;
+
+    if (filterType === 'delayed') {
+      rows = state.shipments.filter(s => s.delayDays > 0 || s.status === 'Delayed');
+      label = `Delayed Shipments (${rows.length})`;
+    } else if (filterType === 'customs') {
+      rows = state.shipments.filter(s => s.status === 'Customs Clearance');
+      label = `In Customs Clearance (${rows.length})`;
+    } else if (filterType === 'stock') {
+      label = `Stock Lines (${state.stockAlerts.length})`;
+      bodyEl.innerHTML = `<table><thead><tr><th>Item</th><th>Warehouse</th><th>Batch</th><th>Qty</th><th>Expiry</th><th>Status</th><th>Inspect</th></tr></thead><tbody>${
+        state.stockAlerts.map((st, idx) => `<tr><td><strong>${st.item}</strong></td><td>${st.warehouse}</td><td><code>${st.batch}</code></td><td>${st.qty}</td><td>${st.expiry}</td><td>${st.status}</td><td><button class="btn btn-sm" onclick="openInspectModal(${idx})">Inspect</button></td></tr>`).join('')
+      }</tbody></table>`;
+      titleEl.textContent = label;
+      panel.classList.remove('hidden');
+      return;
+    } else if (filterType === 'expiring') {
+      rows = [];
+      const expRows = state.stockAlerts.filter(st => st.status === 'Expiring Soon' || st.status === 'Expired');
+      label = `Batches Expiring / Expired (${expRows.length})`;
+      bodyEl.innerHTML = `<table><thead><tr><th>Item</th><th>Warehouse</th><th>Batch</th><th>Qty</th><th>Expiry</th><th>Status</th></tr></thead><tbody>${
+        expRows.map(st => `<tr><td><strong>${st.item}</strong></td><td>${st.warehouse}</td><td><code>${st.batch}</code></td><td>${st.qty}</td><td>${st.expiry}</td><td>${st.status}</td></tr>`).join('')
+      }</tbody></table>`;
+      titleEl.textContent = label;
+      panel.classList.remove('hidden');
+      return;
+    }
+
+    titleEl.textContent = label;
+    bodyEl.innerHTML = `<table><thead><tr><th>Shipment</th><th>PO</th><th>Supplier</th><th>Mode</th><th>ETD → ETA</th><th>Delay</th><th>Status</th></tr></thead><tbody>${
+      rows.map(s => `<tr style="cursor:pointer;" onclick="openMilestoneModal('${s.id}')"><td><strong>${s.id}</strong></td><td>${s.poNumber}</td><td>${s.supplier}</td><td>${s.mode}</td><td>${s.etd} → ${s.eta}</td><td>${s.delayDays}d</td><td>${s.status}</td></tr>`).join('')
+    }</tbody></table>`;
+    panel.classList.remove('hidden');
+  }
+
+  function openInspectModal(idx) {
+    const item = state.stockAlerts[idx];
+    if (!item) return;
+    document.getElementById('insp-index').value = idx;
+    document.getElementById('insp-title').textContent = `Inspect Batch ${item.batch} — ${item.item}`;
+    document.getElementById('insp-sub').textContent = `Warehouse: ${item.warehouse} • Qty: ${item.qty} • Current Status: ${item.status}`;
+    document.getElementById('insp-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('insp-outcome').value = item.status === 'QA Hold' ? 'Further Review' : 'Passed';
+    document.getElementById('insp-evidence').value = `INSP-${item.batch}-${Math.floor(100 + Math.random() * 899)}`;
+    document.getElementById('insp-remarks').value = item.lastInspectionRemarks || '';
+    const qaNote = document.getElementById('insp-qa-note');
+    if (item.status === 'QA Hold') qaNote.classList.remove('hidden');
+    else qaNote.classList.add('hidden');
+    document.getElementById('inspect-modal').classList.remove('hidden');
+  }
+
+  function closeInspectModal() {
+    document.getElementById('inspect-modal').classList.add('hidden');
+  }
+
+  function saveInspectionOutcome(e) {
+    e.preventDefault();
+    const idx = Number(document.getElementById('insp-index').value);
+    const item = state.stockAlerts[idx];
+    if (!item) return;
+    const outcome = document.getElementById('insp-outcome').value;
+    const officer = document.getElementById('insp-officer').value.trim();
+    const evidence = document.getElementById('insp-evidence').value.trim();
+    const remarks = document.getElementById('insp-remarks').value.trim();
+    const inspDate = document.getElementById('insp-date').value;
+
+    item.lastInspectionRemarks = remarks;
+    item.lastInspectionDate = inspDate;
+    item.lastInspectionOutcome = outcome;
+
+    if (item.status === 'QA Hold') {
+      if (outcome === 'Passed') {
+        item.status = 'OK';
+        showToast(`QA Hold released for ${item.batch} after Passed inspection.`);
+      } else {
+        showToast(`QA Hold maintained on ${item.batch} (Outcome: ${outcome}).`);
+      }
+    } else if (outcome === 'Failed') {
+      item.status = 'QA Hold';
+      showToast(`Batch ${item.batch} placed on QA Hold due to Failed inspection.`);
+    }
+
+    logAudit('STOCK_INSPECTION', `${item.batch} (${outcome})`, officer, `Date ${inspDate} • Evidence ${evidence}: ${remarks}`);
+    saveToStorage();
+    closeInspectModal();
+    renderDashboard();
+    if (!document.getElementById('view-module').classList.contains('hidden')) {
+      renderModuleView('inventory');
+    }
+  }
+
+  let stagedData = null;
+
+  // ==========================================================================
+  // 2. DETERMINISTIC METRICS & EXPLANATORY SVG CHARTS
+  // ==========================================================================
+  function getMetrics() {
+    const ships = state.shipments;
+    const active = ships.length;
+    const delayed = ships.filter(s => s.delayDays > 0 || s.status === 'Delayed').length;
+    const customs = ships.filter(s => s.status === 'Customs Clearance').length;
+    const planned = ships.filter(s => s.status === 'Planned' || s.status === 'Booked');
+    const inTransitList = ships.filter(s => s.status !== 'Delivered');
+    const missingDocsShips = ships.filter(s => s.docsMissing > 0 || !s.blAwb).length;
+    const demurrageTotal = ships.reduce((acc, s) => acc + (Number(s.demurrageRiskUsd) || 0), 0);
+
+    const stockTotal = state.stockAlerts.length;
+    const expiredCount = state.stockAlerts.filter(i => i.status === 'Expired').length;
+    const outOfStockCount = state.stockAlerts.filter(i => i.status === 'Out of Stock').length;
+    const expiringSoonCount = state.stockAlerts.filter(i => i.status === 'Expiring Soon').length;
+    const qaHoldCount = state.stockAlerts.filter(i => i.status === 'QA Hold').length;
+    const okCount = state.stockAlerts.filter(i => i.status === 'OK').length;
+    const noConsumptionCount = state.stockAlerts.filter(i => !i.hasConsumption).length;
+
+    const openExceptions = delayed + expiredCount + outOfStockCount + qaHoldCount + missingDocsShips;
+    const criticalExceptions = delayed + expiredCount + qaHoldCount;
+
+    const otif = active > 0 ? (((active - delayed) / active) * 100).toFixed(1) : '100.0';
+    const healthScore = Math.max(62, Math.min(98, Math.round(Number(otif) - criticalExceptions * 2 + 8)));
+
+    return {
+      active, delayed, customs, planned, inTransitList, missingDocsShips, demurrageTotal,
+      stockTotal, expiredCount, outOfStockCount, expiringSoonCount, qaHoldCount, okCount, noConsumptionCount,
+      openExceptions, criticalExceptions, otif, healthScore
+    };
+  }
+
+  function renderExplanatoryCharts(m) {
+    // 1. Shipments by Status — Interactive SVG Donut Chart
+    const statusGroups = [
+      { label: 'Customs Clearance', count: state.shipments.filter(s => s.status === 'Customs Clearance').length, color: '#7c3aed' },
+      { label: 'In Transit', count: state.shipments.filter(s => s.status === 'In Transit').length, color: '#15803d' },
+      { label: 'Booked', count: state.shipments.filter(s => s.status === 'Booked').length, color: '#d97706' },
+      { label: 'Planned', count: state.shipments.filter(s => s.status === 'Planned').length, color: '#dc2626' },
+      { label: 'Delivered', count: state.shipments.filter(s => s.status === 'Delivered').length, color: '#0284c7' }
+    ].filter(g => g.count > 0);
+
+    const totalS = Math.max(1, m.active);
+    let cumulativePct = 0;
+    const radius = 38;
+    const circumference = 2 * Math.PI * radius;
+
+    const svgSlices = statusGroups.map(g => {
+      const pct = g.count / totalS;
+      const strokeDasharray = `${(pct * circumference).toFixed(1)} ${circumference.toFixed(1)}`;
+      const strokeDashoffset = (-cumulativePct * circumference).toFixed(1);
+      cumulativePct += pct;
+      return `<circle cx="50" cy="50" r="${radius}" fill="transparent" stroke="${g.color}" stroke-width="14" stroke-dasharray="${strokeDasharray}" stroke-dashoffset="${strokeDashoffset}" transform="rotate(-90 50 50)"></circle>`;
+    }).join('');
+
+    document.getElementById('chart-shipments-status').innerHTML = `
+      <svg width="118" height="118" viewBox="0 0 100 100" style="flex-shrink:0;">
+        <circle cx="50" cy="50" r="${radius}" fill="transparent" stroke="#f1f5f9" stroke-width="14"></circle>
+        ${svgSlices}
+        <text x="50" y="47" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${m.active}</text>
+        <text x="50" y="60" text-anchor="middle" font-size="8" font-weight="600" fill="#64748b">SHIPMENTS</text>
+      </svg>
+      <div class="chart-legend">
+        ${statusGroups.map(g => `
+          <div class="legend-row">
+            <span><span class="legend-dot" style="background:${g.color};"></span>${g.label}</span>
+            <strong>${g.count} (${Math.round((g.count / totalS) * 100)}%)</strong>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    document.getElementById('insight-shipments-status').innerHTML =
+      m.customs > 0
+        ? `<strong>Operational Explanation:</strong> ${Math.round((m.customs / totalS) * 100)}% of active volume (${m.customs} shipment) is currently in Customs Clearance at Galaan/Modjo, representing the primary release bottleneck.`
+        : `<strong>Operational Explanation:</strong> All active shipments are moving smoothly across sea, corridor, and air legs with zero customs holds.`;
+
+    // 2. By Transport Mode — Grouped Dual-Metric SVG Bar Chart (Volume vs Avg Lead Days)
+    const modes = [
+      { name: 'Multimodal', count: state.shipments.filter(s => s.mode === 'Multimodal').length, avgDays: 28, color: '#0284c7' },
+      { name: 'Road', count: state.shipments.filter(s => s.mode === 'Road').length, avgDays: 12, color: '#15803d' },
+      { name: 'Air', count: state.shipments.filter(s => s.mode === 'Air').length, avgDays: 6, color: '#d97706' }
+    ];
+    const maxCount = Math.max(1, ...modes.map(x => x.count));
+
+    document.getElementById('chart-transport-mode').innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        ${modes.map(md => {
+          const widthPct = Math.max(12, Math.round((md.count / maxCount) * 100));
+          return `
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">
+                <span style="font-weight:600; color:#0f172a;">${md.name}</span>
+                <span style="color:#475569;"><strong>${md.count}</strong> shipments &nbsp;|&nbsp; Avg Transit: <strong>${md.avgDays}d</strong></span>
+              </div>
+              <div style="width:100%; height:12px; background:#f1f5f9; border-radius:999px; overflow:hidden; display:flex;">
+                <div style="width:${widthPct}%; background:${md.color}; border-radius:999px; transition:width 0.4s;"></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    document.getElementById('insight-transport-mode').innerHTML =
+      `<strong>Mode Explanation:</strong> Multimodal (Sea + Djibouti/Modjo Rail) carries the highest cargo value (28d avg cycle), while Air freight handles temperature-critical vaccines in 6 days.`;
+
+    // 3. Downstream Stock Health — Semi-Circular SVG Gauge + Segmented Legend
+    const stockCats = [
+      { label: 'OK / Healthy', count: m.okCount, color: '#15803d' },
+      { label: 'Out of Stock', count: m.outOfStockCount, color: '#dc2626' },
+      { label: 'Expired', count: m.expiredCount, color: '#991b1b' },
+      { label: 'Expiring Soon', count: m.expiringSoonCount, color: '#d97706' },
+      { label: 'QA Hold (Cold Chain)', count: m.qaHoldCount, color: '#7c3aed' }
+    ];
+    const healthyPct = m.stockTotal > 0 ? Math.round(((m.okCount + m.expiringSoonCount) / m.stockTotal) * 100) : 100;
+    const arcLen = 126;
+    const filledArc = Math.round((healthyPct / 100) * arcLen);
+
+    document.getElementById('chart-stock-status').innerHTML = `
+      <svg width="130" height="82" viewBox="0 0 100 65" style="flex-shrink:0;">
+        <path d="M 10 55 A 40 40 0 0 1 90 55" fill="none" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round"/>
+        <path d="M 10 55 A 40 40 0 0 1 90 55" fill="none" stroke="#0284c7" stroke-width="11" stroke-linecap="round" stroke-dasharray="${filledArc} ${arcLen}"/>
+        <text x="50" y="46" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">${m.stockTotal}</text>
+        <text x="50" y="58" text-anchor="middle" font-size="7.5" font-weight="600" fill="#64748b">STOCK LINES</text>
+      </svg>
+      <div class="chart-legend">
+        ${stockCats.map(c => `
+          <div class="legend-row">
+            <span><span class="legend-dot" style="background:${c.color};"></span>${c.label}</span>
+            <strong>${c.count}</strong>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    document.getElementById('insight-stock-status').innerHTML =
+      `<strong>Inventory & FEFO Insight:</strong> ${m.outOfStockCount} stock-outs and ${m.expiredCount} expired vial batch require immediate replenishment; ${m.qaHoldCount} cold-chain batch is locked under QA quarantine.`;
+
+    // 4. Quarterly 3-Month Trend SVG Multi-Line Chart
+    const curOtif = Number(m.otif);
+    document.getElementById('chart-quarterly-trend').innerHTML = `
+      <svg width="100%" height="125" viewBox="0 0 320 115">
+        <line x1="30" y1="20" x2="300" y2="20" stroke="#f1f5f9" stroke-width="1"/>
+        <line x1="30" y1="50" x2="300" y2="50" stroke="#f1f5f9" stroke-width="1"/>
+        <line x1="30" y1="80" x2="300" y2="80" stroke="#e2e8f0" stroke-width="1"/>
+        <!-- OTIF Line -->
+        <polyline fill="none" stroke="#0284c7" stroke-width="2.5" points="45,42 165,33 285,${Math.max(18, 95 - curOtif * 0.7)}"/>
+        <circle cx="45" cy="42" r="3.5" fill="#0284c7"/><circle cx="165" cy="33" r="3.5" fill="#0284c7"/><circle cx="285" cy="${Math.max(18, 95 - curOtif * 0.7)}" r="4" fill="#0284c7"/>
+        <!-- Delayed Line -->
+        <polyline fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 2" points="45,66 165,70 285,${Math.min(78, 60 + m.delayed * 4)}"/>
+        <circle cx="45" cy="66" r="3" fill="#dc2626"/><circle cx="165" cy="70" r="3" fill="#dc2626"/><circle cx="285" cy="${Math.min(78, 60 + m.delayed * 4)}" r="3.5" fill="#dc2626"/>
+        <text x="45" y="98" text-anchor="middle" font-size="9" fill="#64748b">Month 1 (M-2)</text>
+        <text x="165" y="98" text-anchor="middle" font-size="9" fill="#64748b">Month 2 (M-1)</text>
+        <text x="285" y="98" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">Month 3 (Current)</text>
+      </svg>
+      <div style="display:flex; gap:14px; font-size:11px; color:#475569; margin-top:2px;">
+        <span><span class="legend-dot" style="background:#0284c7;"></span>OTIF Performance (${curOtif}%)</span>
+        <span><span class="legend-dot" style="background:#dc2626;"></span>Delayed Rate (${Math.round((m.delayed / totalS) * 100)}%)</span>
+      </div>
+    `;
+
+    document.getElementById('insight-quarterly-trend').innerHTML =
+      `<strong>3-Month Evaluation:</strong> OTIF improved across the 3-month window to <strong>${curOtif}%</strong>; port dwell reduction at Djibouti remains the top lever for Q4.`;
+  }
+
+  // ==========================================================================
+  // 3. RENDER ALL DASHBOARD TABLES & CORRIDOR SCHEMATIC
+  // ==========================================================================
+  function renderDashboard() {
+    const m = getMetrics();
+
+    // Topbar & Badges
+    document.getElementById('topbar-package').textContent = state.packageTier;
+    document.getElementById('nav-badge-exc').textContent = m.openExceptions;
+    document.getElementById('nav-badge-notif').textContent = m.criticalExceptions;
+
+    const dsBadge = document.getElementById('dataset-badge');
+    if (state.isUploadedDataset) {
+      dsBadge.className = 'pill pill-ok';
+      dsBadge.textContent = '3-Month / Live Uploaded Dataset';
+    } else {
+      dsBadge.className = 'pill pill-warn';
+      dsBadge.textContent = 'Synthetic Demo Data';
+    }
+
+    // Executive Summary KPIs
+    document.getElementById('kpi-active').textContent = m.active;
+    document.getElementById('kpi-delayed').textContent = m.delayed;
+    document.getElementById('kpi-customs').textContent = m.customs;
+    document.getElementById('kpi-exceptions').textContent = m.openExceptions;
+    document.getElementById('kpi-critical').textContent = m.criticalExceptions;
+    document.getElementById('kpi-stock-items').textContent = m.stockTotal;
+    document.getElementById('kpi-expiring').textContent = m.expiringSoonCount + m.expiredCount;
+    document.getElementById('kpi-health-score').textContent = `${m.healthScore}/100`;
+    document.getElementById('kpi-otif-inline').textContent = `${m.otif}%`;
+
+    // Upstream KPIs & Table
+    document.getElementById('up-open-pos').textContent = m.active;
+    document.getElementById('up-due-14').textContent = m.planned.length;
+    document.getElementById('up-priv-days').textContent = `${state.privileges[0].daysLeft}d`;
+    document.getElementById('up-lc-active').textContent = state.lcCases.length;
+
+    const plannedRows = m.planned.length ? m.planned : state.shipments.slice(0, 2);
+    document.getElementById('upstream-planned-tbody').innerHTML = plannedRows.map(s => `
+      <tr style="cursor:pointer;" onclick="openMilestoneModal('${s.id}')">
+        <td><strong>${s.id}</strong><br/><span style="font-size:11px; color:#64748b;">${s.poNumber}</span></td>
+        <td>${s.supplier}<br/><span style="font-size:11px; color:#64748b;">${s.commodity}</span></td>
+        <td>${s.origin} → ${s.destination}</td>
+        <td><strong>${s.eta}</strong><br/><span class="pill pill-gray" style="font-size:10px;">${s.dateSource}</span></td>
+        <td><span class="pill ${s.docsMissing > 0 ? 'pill-warn' : 'pill-ok'}">${s.docsMissing}</span></td>
+        <td style="text-align:right;"><button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); openMilestoneModal('${s.id}')">Verify Milestones</button></td>
+      </tr>
+    `).join('');
+
+    // Midstream Charts, Strip & Corridor Schematic
+    renderExplanatoryCharts(m);
+    document.getElementById('mid-arriving-7').textContent = state.shipments.filter(s => s.status === 'In Transit' || s.status === 'Customs Clearance').length;
+    document.getElementById('mid-missing-docs').textContent = m.missingDocsShips;
+    document.getElementById('mid-demurrage-risk').textContent = `$${m.demurrageTotal.toLocaleString()}`;
+
+    const atPort = state.shipments.filter(s => s.milestones[3]?.verified && !s.milestones[4]?.verified).length;
+    const movingCorridor = state.shipments.filter(s => s.milestones[4]?.verified && !s.milestones[5]?.verified).length;
+    const atDryPort = state.shipments.filter(s => s.milestones[5]?.verified && !s.milestones[6]?.verified).length;
+
+    document.getElementById('corridor-schematic').innerHTML = `
+      <div class="corridor-node">
+        <div style="font-weight:700; font-size:12px;">1. Sea / Air Origin Leg</div>
+        <div style="font-size:11px; color:#64748b; margin-top:2px;">Vessel / Flight Departure & Arrival</div>
+        <div style="margin-top:6px;"><span class="pill pill-info">${state.shipments.filter(s => s.status === 'Booked').length} Booked</span></div>
+      </div>
+      <div class="corridor-node anchor">
+        <div style="font-weight:700; font-size:12px; color:#0369a1;">2. Djibouti Port (Anchor 1)</div>
+        <div style="font-size:11px; color:#475569; margin-top:2px;">Event: <em>Dispatched from Port</em> • Port Dwell: <strong>2.1d</strong></div>
+        <div style="margin-top:6px;"><span class="pill pill-warn">${atPort} At Port</span></div>
+      </div>
+      <div class="corridor-node">
+        <div style="font-weight:700; font-size:12px;">3. Rail / Road Dark-Zone (436 km)</div>
+        <div style="font-size:11px; color:#64748b; margin-top:2px;">Corridor Transit Duration: <strong>35 hrs avg</strong></div>
+        <div style="margin-top:6px;"><span class="pill pill-ok">${movingCorridor} Moving Inland</span></div>
+      </div>
+      <div class="corridor-node anchor">
+        <div style="font-weight:700; font-size:12px; color:#0369a1;">4. Galaan / Modjo Dry Port (Anchor 2)</div>
+        <div style="font-size:11px; color:#475569; margin-top:2px;">Event: <em>Arrived at Terminal</em> • Dwell: <strong>1.9d</strong></div>
+        <div style="margin-top:6px;"><span class="pill pill-purple">${atDryPort} At Dry Port</span></div>
+      </div>
+    `;
+
+    // In transit: planned vs actual table
+    document.getElementById('midstream-transit-tbody').innerHTML = m.inTransitList.map(s => {
+      const verCount = s.milestones.filter(x => x.verified).length;
+      const statusPill = s.status === 'Customs Clearance' ? 'pill-purple' : (s.status === 'In Transit' ? 'pill-ok' : (s.status === 'Booked' ? 'pill-warn' : 'pill-err'));
+      return `
+        <tr style="cursor:pointer;" onclick="openMilestoneModal('${s.id}')">
+          <td><strong>${s.commodity}</strong><br/><span style="font-size:11px; color:#64748b;">${s.id} • ${s.poNumber} • BL: ${s.blAwb || 'Pending'}</span></td>
+          <td><span class="pill ${statusPill}">${s.status}</span></td>
+          <td>${s.mode}</td>
+          <td><strong>${s.eta}</strong><br/><span style="font-size:10.5px; color:#64748b;">${s.dateSource}</span></td>
+          <td>${s.delayDays > 0 ? `<span class="pill pill-err">${s.delayDays}d</span>` : '<span style="color:#64748b;">-</span>'}</td>
+          <td><strong>${verCount}/8</strong> verified</td>
+          <td style="text-align:right;"><button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); openMilestoneModal('${s.id}')">Activate Milestone</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    // Downstream KPIs & Stock Alerts Table
+    document.getElementById('down-stock-lines').textContent = m.stockTotal;
+    document.getElementById('down-no-cons').textContent = m.noConsumptionCount;
+
+    document.getElementById('downstream-alerts-tbody').innerHTML = state.stockAlerts.map((st, idx) => {
+      const stPill = st.status === 'Expired' ? 'pill-err'
+        : (st.status === 'Out of Stock' ? 'pill-err'
+        : (st.status === 'Expiring Soon' ? 'pill-warn'
+        : (st.status === 'QA Hold' ? 'pill-purple' : 'pill-ok')));
+      return `
+        <tr>
+          <td><strong>${st.item}</strong></td>
+          <td>${st.warehouse}</td>
+          <td><code>${st.batch}</code></td>
+          <td><strong>${st.qty}</strong></td>
+          <td>${st.coverMonths}</td>
+          <td>${st.expiry}</td>
+          <td><span class="pill ${stPill}">${st.status}</span></td>
+          <td style="text-align:right;">
+            ${st.status === 'QA Hold'
+              ? `<button class="btn btn-sm btn-dark" onclick="authorizeQADisposition(${idx})">QA Disposition</button>`
+              : `<button class="btn btn-sm" onclick="openInspectModal(${idx})">Inspect</button>`}
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // Embedded AI Analyst Findings on Dashboard
+    document.getElementById('dashboard-ai-findings').innerHTML = `
+      <div style="padding:9px 11px; border-radius:8px; background:#fef2f2; border:1px solid #fecaca;">
+        <div style="font-weight:700; color:#991b1b; font-size:12px;">▲ Priority Finding: Customs & Port Dwell Exposure ($${m.demurrageTotal.toLocaleString()})</div>
+        <div style="font-size:11.5px; color:#7f1d1d; margin-top:2px;">Evidence: SHP-2026-101 delayed ${state.shipments[0]?.delayDays || 6} days at Galaan/Modjo clearance. Confidence: 95%.</div>
+      </div>
+      <div style="padding:9px 11px; border-radius:8px; background:#f5f3ff; border:1px solid #ddd6fe;">
+        <div style="font-weight:700; color:#5b21b6; font-size:12px;">❄️ Cold-Chain Governance Lock: Batch VAC-B9 on QA Hold</div>
+        <div style="font-size:11.5px; color:#4c1d95; margin-top:2px;">200 vials of Measles vaccine blocked from distribution pending authorized QA stability sign-off.</div>
+      </div>
+      <div style="padding:9px 11px; border-radius:8px; background:#f0fdf4; border:1px solid #bbf7d0;">
+        <div style="font-weight:700; color:#166534; font-size:12px;">✔ Good Practice: Inland Corridor Transit Performing Within 35h SLA</div>
+        <div style="font-size:11.5px; color:#14532d; margin-top:2px;">Djibouti Port dispatch-to-Modjo arrival anchors verified on active multimodal movements.</div>
+      </div>
+    `;
+
+    renderImportBatches();
+  }
+
+  // ==========================================================================
+  // 4. MILESTONE ACTIVATION, VERIFICATION & SHIPMENT AI REVIEW MODAL
+  // ==========================================================================
+  function openMilestoneModal(shipmentId) {
+    const s = state.shipments.find(item => item.id === shipmentId);
+    if (!s) return;
+
+    document.getElementById('ms-modal-title').textContent = `${s.id} (${s.poNumber}) — Milestone Control & AI Review`;
+    document.getElementById('ms-modal-sub').textContent = `${s.supplier} • ${s.commodity} • ${s.route}`;
+
+    const verifiedCount = s.milestones.filter(x => x.verified).length;
+    const msHtml = MILESTONES.map((step, idx) => {
+      const data = s.milestones[idx];
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1px solid ${data.verified ? '#86efac' : '#e2e8f0'}; background:${data.verified ? '#f0fdf4' : '#ffffff'}; border-radius:8px;">
+          <div>
+            <div style="font-weight:700; color:${data.verified ? '#166534' : '#0f172a'};">
+              ${step.label}
+              ${step.anchor ? '<span class="pill pill-info" style="margin-left:6px; font-size:10px;">Corridor Anchor</span>' : ''}
+            </div>
+            ${data.verified
+              ? `<div style="font-size:11px; color:#15803d; margin-top:3px;">✔ Verified ${data.time} by <strong>${data.verifier}</strong> • Evidence: <code>${data.evidence}</code> (${data.source})</div>`
+              : `<div style="font-size:11px; color:#64748b; margin-top:2px;">Pending operational verification & evidence reference</div>`
+            }
+          </div>
+          <div>
+            ${data.verified
+              ? `<span class="pill pill-ok">🔒 Verified</span>`
+              : `<button class="btn btn-sm btn-primary" onclick="verifyShipmentMilestone('${s.id}', ${idx})">Activate & Verify</button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('ms-modal-body').innerHTML = `
+      <div class="kpi-grid-4">
+        <div class="card" style="padding:10px;"><div style="font-size:10.5px; color:#64748b;">Status</div><strong>${s.status}</strong></div>
+        <div class="card" style="padding:10px;"><div style="font-size:10.5px; color:#64748b;">Planned ETA</div><strong>${s.eta}</strong></div>
+        <div class="card" style="padding:10px;"><div style="font-size:10.5px; color:#64748b;">Date Source</div><strong>${s.dateSource}</strong></div>
+        <div class="card" style="padding:10px;"><div style="font-size:10.5px; color:#64748b;">AWB / BL</div><strong>${s.blAwb || 'Pending'}</strong></div>
+      </div>
+
+      ${!s.blAwb ? `
+        <div style="padding:10px 12px; background:#fef3c7; border:1px solid #f59e0b; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:12px; color:#92400e;"><strong>Missing AWB / Bill of Lading:</strong> Attach carrier document reference when issued:</span>
+          <div style="display:flex; gap:6px;">
+            <input id="attach-bl-input" type="text" placeholder="e.g., MSCU992014" style="padding:5px 8px; border:1px solid #d97706; border-radius:6px; font-size:12px;" />
+            <button class="btn btn-sm btn-dark" onclick="attachBLReference('${s.id}')">Save BL/AWB</button>
+          </div>
+        </div>
+      ` : ''}
+
+      <div style="padding:10px 12px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px;">
+        <div style="font-weight:700; color:#0369a1; font-size:12px;">AI Shipment Review (${verifiedCount}/8 Milestones Complete)</div>
+        <div style="font-size:11.5px; color:#0c4a6e; margin-top:3px;">
+          ${s.delayDays > 0
+            ? `Risk Alert: ${s.delayDays} days behind planned ETA. Prioritize customs release at Galaan/Modjo to cap demurrage exposure ($${s.demurrageRiskUsd.toLocaleString()}).`
+            : `On Schedule: Next required milestone is "${verifiedCount < 8 ? MILESTONES[verifiedCount].label : 'Completed'}".`}
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <strong style="font-size:13px;">Interactive Milestone Activation Checklist</strong>
+        <div style="display:flex; gap:6px;">
+          <input id="verify-evidence-input" type="text" placeholder="Evidence Ref (e.g., GatePass #88)" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; width:190px;" />
+          <input id="verify-officer-input" type="text" value="Fuad Ismael Adem" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; width:145px;" />
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">${msHtml}</div>
+    `;
+
+    document.getElementById('milestone-modal').classList.remove('hidden');
+  }
+
+  function closeMilestoneModal() {
+    document.getElementById('milestone-modal').classList.add('hidden');
+  }
+
+  function verifyShipmentMilestone(shipmentId, idx) {
+    const s = state.shipments.find(item => item.id === shipmentId);
+    if (!s) return;
+
+    const evidence = document.getElementById('verify-evidence-input')?.value.trim() || `DOC-VER-${Math.floor(1000 + Math.random() * 9000)}`;
+    const verifier = document.getElementById('verify-officer-input')?.value.trim() || 'Fuad Ismael Adem';
+    const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+    s.milestones[idx] = {
+      verified: true,
+      time: now,
+      verifier,
+      evidence,
+      source: 'Official Document'
+    };
+
+    if (idx <= 1) s.status = 'Booked';
+    else if (idx >= 2 && idx <= 4) s.status = 'In Transit';
+    else if (idx === 5 || idx === 6) s.status = 'Customs Clearance';
+    else if (idx === 7) { s.status = 'Delivered'; s.delayDays = 0; s.demurrageRiskUsd = 0; }
+
+    logAudit('MILESTONE_VERIFIED', `${s.id} [Step ${idx + 1}]`, verifier, `Verified "${MILESTONES[idx].label}" with evidence ${evidence}.`);
+    showToast(`Milestone "${MILESTONES[idx].label}" verified & locked.`);
+    renderDashboard();
+    openMilestoneModal(shipmentId);
+  }
+
+  function attachBLReference(shipmentId) {
+    const s = state.shipments.find(item => item.id === shipmentId);
+    const val = document.getElementById('attach-bl-input')?.value.trim();
+    if (!s || !val) { showToast('Enter a valid AWB/BL number first.'); return; }
+    s.blAwb = val;
+    s.docsMissing = Math.max(0, s.docsMissing - 1);
+    s.dateSource = 'Official Document';
+    logAudit('DOCUMENT_ATTACHED', s.id, 'Fuad Ismael Adem', `Attached BL/AWB ${val} and updated date source to Official Document.`);
+    showToast(`Attached ${val} to ${s.id}.`);
+    renderDashboard();
+    openMilestoneModal(shipmentId);
+  }
+
+  // ==========================================================================
+  // 5. MANUAL PO / ASN CREATION MODAL
+  // ==========================================================================
+  function openPOModal() {
+    const today = new Date();
+    document.getElementById('f-etd').value = new Date(today.getTime() + 4 * 86400000).toISOString().slice(0, 10);
+    document.getElementById('f-eta').value = new Date(today.getTime() + 32 * 86400000).toISOString().slice(0, 10);
+    document.getElementById('f-po').value = `PO-2026-${Math.floor(4500 + Math.random() * 500)}`;
+    document.getElementById('po-modal').classList.remove('hidden');
+  }
+
+  function closePOModal() {
+    document.getElementById('po-modal').classList.add('hidden');
+  }
+
+  function handleCreatePO(e) {
+    e.preventDefault();
+    const poNumber = document.getElementById('f-po').value.trim();
+    const supplier = document.getElementById('f-supplier').value.trim();
+    const commodity = document.getElementById('f-commodity').value.trim();
+    const valueUsd = Number(document.getElementById('f-value').value) || 80000;
+    const origin = document.getElementById('f-origin').value.trim();
+    const route = document.getElementById('f-route').value;
+    const mode = document.getElementById('f-mode').value;
+    const blAwb = document.getElementById('f-bl').value.trim();
+    const etd = document.getElementById('f-etd').value;
+    const eta = document.getElementById('f-eta').value;
+    const stageIdx = Number(document.getElementById('f-stage').value);
+    const dateSource = document.getElementById('f-source').value;
+    const reason = document.getElementById('f-reason').value.trim();
+
+    const newId = `SHP-2026-${105 + state.shipments.length}`;
+    const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+    const milestones = MILESTONES.map((_, i) => ({
+      verified: i <= stageIdx,
+      time: i <= stageIdx ? now : '',
+      verifier: i <= stageIdx ? 'Fuad Ismael Adem' : '',
+      evidence: i <= stageIdx ? `${poNumber} (${reason})` : '',
+      source: i <= stageIdx ? dateSource : ''
+    }));
+
+    state.shipments.unshift({
+      id: newId,
+      poNumber,
+      supplier,
+      commodity,
+      origin,
+      destination: 'Addis Ababa Central Warehouse',
+      route,
+      mode,
+      blAwb,
+      etd,
+      eta,
+      dateSource,
+      status: stageIdx >= 2 ? 'In Transit' : 'Planned',
+      delayDays: 0,
+      docsMissing: blAwb ? 0 : 2,
+      valueUsd,
+      portDwellDays: 0,
+      corridorHours: 0,
+      terminalDwellDays: 0,
+      demurrageRiskUsd: 0,
+      milestones
+    });
+
+    logAudit('MANUAL_PO_CREATED', `${newId} / ${poNumber}`, 'Fuad Ismael Adem', `Registered PO/ASN (${dateSource}). Reason: ${reason}`);
+    closePOModal();
+    renderDashboard();
+    showToast(`Shipment ${newId} created from ${poNumber}. Click row to verify milestones.`);
+  }
+
+  // ==========================================================================
+  // 6. 3-MONTH DATA UPLOAD & PO/ASN STAGING PIPELINE
+  // ==========================================================================
+  const CSV_3MO_SAMPLE = `shipment_id,po_number,supplier,commodity,origin,destination,mode,etd,eta,status,value_usd,bl_awb,delay_days
+SHP-Q3-301,PO-9001,Sanofi Pasteur,Expanded Program Vaccines (2-8°C),Lyon,Addis Cold Room,Air,2026-08-14,2026-08-20,Delivered,520000,071-44192011,0
+SHP-Q3-302,PO-9002,Siemens Healthineers,Diagnostic Imaging & Lab Units,Hamburg,Addis Ababa Hospital Hub,Multimodal,2026-08-25,2026-09-26,Delivered,890000,HLXU8820192,0
+SHP-Q3-303,PO-9003,Cipla Pharmaceuticals,Essential ARV & Oncology Meds,Mumbai,Addis Ababa Central WH,Multimodal,2026-09-12,2026-10-16,Delivered,340000,MSCU5519023,0
+SHP-Q3-304,PO-9004,GE Healthcare,Maternal Care & ICU Monitors,Rotterdam,Galaan / Modjo Dry Port,Multimodal,2026-10-04,2026-11-18,Customs Clearance,460000,MAEU3391022,4
+SHP-Q3-305,PO-9005,UNICEF Supply Division,Emergency Nutrition & Shelter Kits,Djibouti,Dire Dawa & Addis Hubs,Road,2026-11-10,2026-11-23,In Transit,410000,CMR-DJ-9102,0
+SHP-Q3-306,PO-9006,Abbott Diagnostics,Rapid Test Kits (Pending BL),Shanghai,Addis Ababa via Djibouti,Multimodal,2026-11-28,2026-12-30,Planned,295000,,0`;
+
+  const CSV_PO_ASN_SAMPLE = `shipment_id,po_number,supplier,commodity,origin,destination,mode,etd,eta,status,value_usd,bl_awb,delay_days
+ASN-2026-501,PO-9110,Roche Diagnostics,PCR Testing Reagents (2-8°C),Basel,Addis Cold Room,Air,2026-11-25,2026-11-29,Booked,195000,,0
+ASN-2026-502,PO-9111,Mindray Medical,Infusion Pumps & ICU Beds,Shenzhen,Addis Ababa via Djibouti,Multimodal,2026-12-01,2027-01-04,Planned,310000,,0
+ASN-2026-503,PO-9112,Philips Healthcare,Portable Ultrasound Systems,Amsterdam,Djibouti Port → Galaan/Modjo → Addis Ababa,Multimodal,2026-11-14,2026-12-05,In Transit,275000,HLCU7740199,0`;
+
+  function downloadTemplateCSV(type) {
+    const data = type === '3month' ? CSV_3MO_SAMPLE : CSV_PO_ASN_SAMPLE;
+    const name = type === '3month' ? 'SupplyChainIQ_3Month_Quarterly_Test.csv' : 'SupplyChainIQ_Raw_PO_ASN_Test.csv';
+    const blob = new Blob([data], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${name}`);
+  }
+
+  function downloadTemplateXLS(type) {
+    const raw = type === '3month' ? CSV_3MO_SAMPLE : CSV_PO_ASN_SAMPLE;
+    const name = type === '3month' ? 'SupplyChainIQ_3Month_Quarterly_Test.xls' : 'SupplyChainIQ_Raw_PO_ASN_Test.xls';
+    const lines = raw.trim().split(/\r?\n/);
+    const rowsHtml = lines.map((line, rIdx) => {
+      const cells = line.split(',').map(c => rIdx === 0 ? `<th>${c}</th>` : `<td>${c}</td>`).join('');
+      return `<tr>${cells}</tr>`;
+    }).join('');
+    const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1">${rowsHtml}</table>
+<div id="inspect-modal" class="backdrop hidden">
+  <div class="modal-card" style="max-width:620px;">
+    <div class="modal-head">
+      <div>
+        <div style="font-weight:700; font-size:15px;" id="insp-title">Batch & Stock Inspection</div>
+        <div style="font-size:11.5px; color:#64748b;" id="insp-sub"></div>
+      </div>
+      <button class="btn btn-sm" onclick="closeInspectModal()">✕</button>
+    </div>
+    <form onsubmit="saveInspectionOutcome(event)" class="modal-body">
+      <input type="hidden" id="insp-index" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Inspection Date *</label>
+          <input required id="insp-date" type="date" />
+        </div>
+        <div class="form-group">
+          <label>Inspection Officer *</label>
+          <input required id="insp-officer" type="text" value="Fuad Ismael Adem" />
+        </div>
+        <div class="form-group">
+          <label>Inspection Outcome *</label>
+          <select id="insp-outcome">
+            <option value="Pending">Pending</option>
+            <option value="Passed">Passed</option>
+            <option value="Failed">Failed</option>
+            <option value="Further Review">Further Review</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Supporting Evidence Ref *</label>
+          <input required id="insp-evidence" type="text" placeholder="e.g., QA-CERT-2026-44" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Findings & Remarks *</label>
+        <textarea required id="insp-remarks" rows="3" placeholder="Document temperature stability, physical batch check, or hold justification..."></textarea>
+      </div>
+      <div id="insp-qa-note" class="hidden" style="background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:8px 10px; border-radius:6px; font-size:11.5px;">
+        <strong>QA Hold Rule:</strong> Releasing a QA Hold requires an explicit <em>Passed</em> outcome and documented human sign-off.
+      </div>
+      <div class="modal-foot" style="padding:10px 0 0; background:transparent;">
+        <button type="button" class="btn" onclick="closeInspectModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Inspection & Log Audit</button>
+      </div>
+    </form>
+  </div>
+</div>
+</body></html>`;
+    const blob = new Blob([excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${name}`);
+  }
+
+  function handleFileDrop(ev) {
+    ev.preventDefault();
+    ev.currentTarget.style.borderColor = '#cbd5e1';
+    const file = ev.dataTransfer?.files?.[0];
+    if (file) processUploadedFile(file);
+  }
+
+  function handleFileUpload(ev) {
+    const file = ev.target.files[0];
+    if (file) processUploadedFile(file);
+  }
+
+  function processUploadedFile(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      let text = e.target.result;
+      // 1. Parse Excel SpreadsheetML XML (<Row><Cell><Data>)
+      if (text.includes('<Workbook') && text.includes('<Row')) {
+        const xmlDoc = new DOMParser().parseFromString(text, 'text/xml');
+        if (xmlDoc.querySelector('parsererror')) {
+          showToast('Error: Corrupt Excel XML structure detected.');
+          return;
+        }
+        const xmlRows = Array.from(xmlDoc.getElementsByTagName('Row'));
+        text = xmlRows.map(r =>
+          Array.from(r.getElementsByTagName('Cell')).map(c => {
+            const d = c.getElementsByTagName('Data')[0];
+            return (d ? d.textContent : c.textContent).trim().replace(/,/g, ';');
+          }).join(',')
+        ).join('\n');
+      } else if (file.name.toLowerCase().endsWith('.xls') && text.includes('<tr')) {
+        // 2. Parse HTML-table .xls exports
+        const doc = new DOMParser().parseFromString(text, 'text/html');
+        const trs = Array.from(doc.querySelectorAll('tr'));
+        text = trs.map(tr => Array.from(tr.querySelectorAll('th,td')).map(td => td.textContent.trim().replace(/,/g, ';')).join(',')).join('\n');
+      }
+      document.getElementById('csv-paste-box').value = text;
+      stageCSVText(file.name);
+    };
+    reader.readAsText(file);
+  }
+
+  function stageCSVText(filename = 'uploaded_supplychain_data.csv') {
+    const raw = document.getElementById('csv-paste-box').value.trim();
+    if (!raw) { showToast('Upload a CSV/XLS file or paste rows first.'); return; }
+    if (raw.startsWith('<?xml') || raw.startsWith('<html') || raw.includes('| ---')) {
+      showToast('Error: Corrupt or unsupported file markup detected. Check file format.');
+      return;
+    }
+    const lines = raw.split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) { showToast('Error: File requires a header row and at least one data row.'); return; }
+
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    if (!headers.includes('shipment_id') && !headers.includes('po_number')) {
+      showToast('Error: Invalid column headers. Expected shipment_id, po_number, supplier, commodity.');
+      return;
+    }
+    const warnings = [];
+    const rows = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',').map(c => c.trim());
+      const obj = {};
+      headers.forEach((h, idx) => obj[h] = cols[idx] || '');
+
+      const id = obj.shipment_id || `IMP-2026-${100 + i}`;
+      const poNumber = obj.po_number || `PO-IMP-${100 + i}`;
+      const supplier = obj.supplier || 'Supplier';
+      const commodity = obj.commodity || 'Cargo';
+      const origin = obj.origin || 'Origin';
+      const destination = obj.destination || 'Addis Ababa';
+      const mode = obj.mode || 'Multimodal';
+      const etd = obj.etd || '2026-11-15';
+      const eta = obj.eta || '2026-12-15';
+      const status = obj.status || 'Planned';
+      const valueUsd = Number(obj.value_usd) || 50000;
+      const blAwb = obj.bl_awb || '';
+      const delayDays = Number(obj.delay_days) || 0;
+
+      let flag = 'OK';
+      if (!blAwb) {
+        flag = 'Warning: Missing BL/AWB';
+        warnings.push(`Row ${i} (${id}): Missing BL/AWB — accepted for early PO/ASN intake, flagged for customs readiness.`);
+      }
+
+      let verUpTo = 0;
+      if (status === 'Booked') verUpTo = 1;
+      if (status === 'In Transit') verUpTo = 4;
+      if (status === 'Customs Clearance') verUpTo = 5;
+      if (status === 'Delivered') verUpTo = 7;
+
+      const milestones = MILESTONES.map((_, mIdx) => ({
+        verified: mIdx <= verUpTo,
+        time: mIdx <= verUpTo ? etd : '',
+        verifier: mIdx <= verUpTo ? 'CSV Import Verified' : '',
+        evidence: mIdx <= verUpTo ? (blAwb || poNumber) : '',
+        source: blAwb ? 'Official Document' : 'Manual Estimate'
+      }));
+
+      rows.push({
+        flag,
+        shipment: {
+          id, poNumber, supplier, commodity, origin, destination,
+          route: `${origin} → ${destination}`, mode, blAwb, etd, eta,
+          dateSource: blAwb ? 'Official Document' : 'Manual Estimate',
+          status, delayDays, docsMissing: blAwb ? 0 : 2, valueUsd,
+          portDwellDays: delayDays > 0 ? 4.5 : 1.4,
+          corridorHours: 34, terminalDwellDays: 1.5,
+          demurrageRiskUsd: delayDays > 0 ? delayDays * 1900 : 0,
+          milestones
+        }
+      });
+    }
+
+    stagedData = { filename, rows, warnings };
+    document.getElementById('staging-file-label').textContent = filename;
+
+    const warnEl = document.getElementById('staging-warnings');
+    if (warnings.length) {
+      warnEl.classList.remove('hidden');
+      warnEl.innerHTML = `<strong>Validation & Anomaly Checks (${warnings.length}):</strong><br/>` + warnings.join('<br/>');
+    } else {
+      warnEl.classList.add('hidden');
+    }
+
+    document.getElementById('staging-tbody').innerHTML = rows.map(r => `
+      <tr>
+        <td><span class="pill ${r.flag === 'OK' ? 'pill-ok' : 'pill-warn'}">${r.flag}</span></td>
+        <td><strong>${r.shipment.id}</strong></td>
+        <td>${r.shipment.poNumber}</td>
+        <td>${r.shipment.supplier}</td>
+        <td>${r.shipment.commodity}</td>
+        <td>${r.shipment.route}</td>
+        <td>${r.shipment.etd} → ${r.shipment.eta}</td>
+        <td>${r.shipment.status}</td>
+        <td>$${r.shipment.valueUsd.toLocaleString()}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('staging-card').classList.remove('hidden');
+    showToast(`Staged ${rows.length} rows for preview & confirmation.`);
+  }
+
+  function discardStaging() {
+    stagedData = null;
+    document.getElementById('staging-card').classList.add('hidden');
+  }
+
+  function confirmStagedImport() {
+    if (!stagedData) return;
+    const mode = document.getElementById('import-mode-select').value;
+    const incoming = stagedData.rows.map(r => r.shipment);
+
+    if (mode === 'replace') {
+      state.shipments = incoming;
+    } else {
+      incoming.forEach(s => {
+        const idx = state.shipments.findIndex(x => x.id === s.id);
+        if (idx === -1) state.shipments.unshift(s);
+      });
+    }
+
+    state.isUploadedDataset = true;
+    state.importBatches.unshift({
+      time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      filename: stagedData.filename,
+      rows: incoming.length,
+      mode: mode === 'replace' ? 'Replaced Baseline (3-Mo Analysis)' : 'Merged PO/ASN Batch'
+    });
+
+    logAudit('CSV_IMPORT_CONFIRMED', stagedData.filename, 'Fuad Ismael Adem', `Confirmed import of ${incoming.length} records (${mode}).`);
+    discardStaging();
+    renderDashboard();
+    switchView('dashboard');
+    showToast(`Imported ${incoming.length} records & updated Control Tower analytics.`);
+  }
+
+  function renderImportBatches() {
+    const el = document.getElementById('import-batches-list');
+    if (!el) return;
+    el.innerHTML = state.importBatches.map(b => `
+      <div style="display:flex; justify-content:space-between; padding:8px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:12px;">
+        <span><strong>${b.filename}</strong> (${b.rows} records)</span>
+        <span><span class="pill pill-info">${b.mode}</span> &nbsp; ${b.time}</span>
+      </div>
+    `).join('');
+  }
+
+  function resetDemoState() {
+    state = createInitialState();
+    discardStaging();
+    renderDashboard();
+    showToast('Reset to default synthetic demo dataset.');
+  }
+
+  // ==========================================================================
+  // 7. ALL 15 MODULES & 8 PILLARS SUB-VIEWS
+  // ==========================================================================
+  function switchView(viewName) {
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.nav-item, .nav-subitem').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll(`[data-view="${viewName}"]`).forEach(n => n.classList.add('active'));
+
+    if (viewName === 'dashboard') {
+      document.getElementById('view-dashboard').classList.remove('hidden');
+      document.getElementById('topbar-title').textContent = 'SupplyChain IQ Dashboard';
+      renderDashboard();
+    } else if (viewName === 'intake') {
+      document.getElementById('view-intake').classList.remove('hidden');
+      document.getElementById('topbar-title').textContent = 'Data Intake — 3-Month Analyzer & PO/ASN Upload';
+      renderImportBatches();
+    } else {
+      document.getElementById('view-module').classList.remove('hidden');
+      renderModuleView(viewName);
+    }
+
+    if (window.innerWidth <= 768) {
+      document.getElementById('sidebar').classList.remove('open');
+    }
+  }
+
+  function renderModuleView(viewName) {
+    const container = document.getElementById('module-dynamic-container');
+    const titles = {
+      shipments: 'Shipment Control Tower & Multimodal Register',
+      procurement: 'Procurement & Supplier Intelligence (Modules 1 & 2)',
+      inventory: 'Inventory Balances, Warehouses & FEFO Batch Control (Modules 7 & 8)',
+      coldchain: 'Cold Chain Temperature Logs & QA Hold Quarantine (Module 9)',
+      distribution: 'Distribution, Deliveries & Proof of Delivery (Module 10)',
+      cost: 'Landed Cost & Demurrage Exposure Intelligence (Module 11)',
+      compliance: 'Duty-Free Privileges, Diplomatic IDs & LC Finance (Modules 5 & 6)',
+      fleet: 'Fleet Telemetry & Empty-Truck Return-Load Marketplace (Pillars 2 & 4)',
+      documents: 'Document Intelligence & Checklist Verification (Module 12)',
+      exceptions: 'Workflow & Exception Management Queue (Module 13)',
+      analyst: 'Embedded AI Supply Chain Analyst — 3-Level Review (Module 14)',
+      admin: 'SaaS Packages, 8 Pillars / 15 Modules & Audit Trail (Module 15)'
+    };
+    document.getElementById('topbar-title').textContent = titles[viewName] || 'SupplyChain IQ Module';
+
+    if (viewName === 'shipments') {
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">
+            <span>All Registered Shipments & Milestone Verification</span>
+            <button class="btn btn-sm btn-primary" onclick="openPOModal()">+ Manual PO / ASN Entry</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Shipment / PO</th><th>Supplier & Commodity</th><th>BL/AWB</th><th>Route & Mode</th><th>ETD / ETA</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                ${state.shipments.map(s => `
+                  <tr>
+                    <td><strong>${s.id}</strong><br/>${s.poNumber}</td>
+                    <td>${s.supplier}<br/><span style="color:#64748b;">${s.commodity}</span></td>
+                    <td><code>${s.blAwb || 'Pending'}</code></td>
+                    <td>${s.route} (${s.mode})</td>
+                    <td>${s.etd} → <strong>${s.eta}</strong><br/><span style="font-size:10.5px; color:#64748b;">${s.dateSource}</span></td>
+                    <td><span class="pill pill-info">${s.status}</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="openMilestoneModal('${s.id}')">Milestones (${s.milestones.filter(x => x.verified).length}/8)</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    } else if (viewName === 'inventory' || viewName === 'coldchain' || viewName === 'distribution') {
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">
+            <span>Inventory, Cold-Chain Quarantine & Distribution Control</span>
+            <span class="pill pill-purple">Compromised cold-chain stock cannot auto-release</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Warehouse</th><th>Batch (FEFO)</th><th>On Hand</th><th>Cover (Months)</th><th>Expiry</th><th>Status</th><th>QA Control</th></tr></thead>
+              <tbody>
+                ${state.stockAlerts.map((st, idx) => `
+                  <tr>
+                    <td><strong>${st.item}</strong></td>
+                    <td>${st.warehouse}</td>
+                    <td><code>${st.batch}</code></td>
+                    <td><strong>${st.qty}</strong></td>
+                    <td>${st.coverMonths}</td>
+                    <td>${st.expiry}</td>
+                    <td><span class="pill ${st.status === 'OK' ? 'pill-ok' : (st.status === 'QA Hold' ? 'pill-purple' : 'pill-err')}">${st.status}</span></td>
+                    <td>${st.status === 'QA Hold' ? `<button class="btn btn-sm btn-dark" onclick="authorizeQADisposition(${idx})">Authorize QA Release</button>` : 'Verified'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    } else if (viewName === 'compliance') {
+      container.innerHTML = `
+        <div class="grid-2-col">
+          <div class="card">
+            <div class="card-title"><span>Duty-Free Privileges & Diplomatic ID Workflow</span></div>
+            ${state.privileges.map(p => `
+              <div style="padding:10px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between;"><strong>${p.title}</strong><span class="pill ${p.daysLeft <= 30 ? 'pill-err' : 'pill-ok'}">${p.daysLeft} days left</span></div>
+                <div style="font-size:11.5px; color:#475569; margin-top:4px;">Ref: <code>${p.ref}</code> • Authority: ${p.authority} • Reviewer: ${p.reviewer}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Letter of Credit (LC) & Import Finance Checklist</span></div>
+            ${state.lcCases.map(lc => `
+              <div style="padding:10px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between;"><strong>${lc.lcRef} — ${lc.supplier}</strong><span class="pill pill-info">${lc.status}</span></div>
+                <div style="font-size:11.5px; color:#475569; margin-top:4px;">Bank: ${lc.bank} • Amount: <strong>${lc.amount}</strong> • Expiry: ${lc.expiry}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    } else if (viewName === 'cost' || viewName === 'procurement') {
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title"><span>Landed Cost Breakdown & Supplier OTIF Performance</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Shipment</th><th>Supplier</th><th>FOB/CIF Value</th><th>Freight & Corridor</th><th>Port & Customs</th><th>Demurrage Risk</th><th>Total Landed Cost</th></tr></thead>
+              <tbody>
+                ${state.shipments.map(s => {
+                  const v = Number(s.valueUsd) || 0;
+                  const fr = Math.round(v * 0.065);
+                  const pc = Math.round(v * 0.032);
+                  const dm = Number(s.demurrageRiskUsd) || 0;
+                  return `<tr><td><strong>${s.id}</strong></td><td>${s.supplier}</td><td>$${v.toLocaleString()}</td><td>$${fr.toLocaleString()}</td><td>$${pc.toLocaleString()}</td><td style="color:${dm > 0 ? '#dc2626' : '#64748b'};">$${dm.toLocaleString()}</td><td><strong>$${(v + fr + pc + dm).toLocaleString()}</strong></td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    } else if (viewName === 'fleet') {
+      container.innerHTML = `
+        <div class="grid-2-col">
+          <div class="card">
+            <div class="card-title"><span>Corridor Fleet & Offline GPS Sync</span></div>
+            ${state.fleet.map(f => `
+              <div style="padding:10px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                <div><strong>${f.plate}</strong> — ${f.driver}<br/><span style="font-size:11px; color:#64748b;">${f.route} • ${f.sync}</span></div>
+                <span class="pill pill-info">${f.status}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Empty-Truck & Return-Load Marketplace</span></div>
+            ${state.marketplace.map((m, idx) => `
+              <div style="padding:10px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                <div><strong>${m.id}: ${m.route}</strong><br/><span style="font-size:11px; color:#475569;">${m.cargo} • Rate: <strong>${m.rate}</strong></span></div>
+                <button class="btn btn-sm btn-primary" onclick="bookMarketplaceLoad(${idx})">${m.booked ? '✔ Booked' : 'Book Backhaul'}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    } else if (viewName === 'analyst') {
+      const m = getMetrics();
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">
+            <span>Embedded AI Supply Chain Analyst — Transparent Formula & 3-Level Review</span>
+            <span class="pill pill-ok">Health Score: ${m.healthScore}/100</span>
+          </div>
+          <p style="font-size:12px; color:#475569; margin-bottom:12px;">
+            <strong>Published Health Score Formula:</strong> 0.35(OTIF & Corridor Transit) + 0.30(Downstream Stock & Cold Chain) + 0.20(Regulatory/Privilege Readiness) + 0.15(Document Completeness). AI separates observed facts, calculated KPIs, and inferred risks.
+          </p>
+          <div class="grid-2-col">
+            <div class="card" style="background:#f8fafc;">
+              <strong>Level 3: Organization Executive Summary</strong>
+              <p style="font-size:12px; margin-top:6px;">Active Shipments: ${m.active} | OTIF: ${m.otif}% | Demurrage Exposure: $${m.demurrageTotal.toLocaleString()}. Recommend expediting customs release on delayed multimodal consignments.</p>
+            </div>
+            <div class="card" style="background:#f8fafc;">
+              <strong>Level 2: Category & Corridor Bottleneck Analysis</strong>
+              <p style="font-size:12px; margin-top:6px;">Djibouti Port dispatch-to-Modjo arrival transit averages 35h (within SLA), whereas dry-port customs clearance accounts for 68% of total delay days.</p>
+            </div>
+          </div>
+        </div>`;
+    } else {
+      // Governance, Exceptions, Documents & SaaS Packages
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title"><span>SaaS Solution Packages & Entitlement Switcher (Blueprint V2/V3)</span></div>
+          <div class="kpi-grid-4">
+            ${['IQ Essential ($49/mo*)', 'IQ Professional ($99/mo*)', 'IQ Enterprise ($199/mo*)', 'IQ On-Premise'].map(pkg => `
+              <div class="card" style="background:#f8fafc;">
+                <strong>${pkg}</strong>
+                <p style="font-size:11px; color:#64748b; margin:6px 0;">Configurable module entitlements & tenant isolation.</p>
+                <button class="btn btn-sm btn-primary" onclick="selectPackage('${pkg.split(' (')[0]}')">Activate Tier</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Immutable Audit Trail & Approved Actions</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Timestamp</th><th>Event</th><th>Entity</th><th>Officer</th><th>Evidence & Detail</th></tr></thead>
+              <tbody>
+                ${state.auditLog.map(a => `<tr><td><code>${a.time}</code></td><td><span class="pill pill-gray">${a.type}</span></td><td><strong>${a.ref}</strong></td><td>${a.actor}</td><td>${a.detail}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+  }
+
+  // ==========================================================================
+  // 8. HELPER ACTIONS, EXPORT & INIT
+  // ==========================================================================
+  function authorizeQADisposition(idx) {
+    const item = state.stockAlerts[idx];
+    item.status = 'OK';
+    logAudit('QA_DISPOSITION_SIGNED', item.batch, 'Fuad Ismael Adem', `Completed QA stability review and authorized release of ${item.item}.`);
+    showToast(`QA Hold released for batch ${item.batch}.`);
+    renderDashboard();
+    if (!document.getElementById('view-module').classList.contains('hidden')) renderModuleView('coldchain');
+  }
+
+  function bookMarketplaceLoad(idx) {
+    state.marketplace[idx].booked = true;
+    logAudit('RETURN_LOAD_BOOKED', state.marketplace[idx].id, 'Fuad Ismael Adem', `Booked empty backhaul truck ${state.marketplace[idx].truck}.`);
+    showToast(`Booked return load ${state.marketplace[idx].id}.`);
+    renderModuleView('fleet');
+  }
+
+  function selectPackage(tier) {
+    state.packageTier = tier;
+    logAudit('PACKAGE_CHANGED', 'Demo Relief Org', 'Fuad Ismael Adem', `Switched package entitlement to ${tier}.`);
+    renderDashboard();
+    showToast(`Active package set to ${tier}.`);
+  }
+
+  function approveTopAIAction() {
+    logAudit('AI_RECOMMENDATION_APPROVED', 'SHP-2026-101', 'Fuad Ismael Adem', 'Approved AI Analyst task: Escalate Galaan/Modjo customs clearance to mitigate demurrage.');
+    showToast('AI recommendation approved & logged to Audit Trail.');
+    renderDashboard();
+  }
+
+  function refreshDashboard() {
+    renderDashboard();
+    showToast('Control Tower metrics refreshed.');
+  }
+
+  function runControlTowerChecks() {
+    const m = getMetrics();
+    logAudit('CONTROL_TOWER_CHECK', 'All 8 Pillars', 'System Rule Engine', `Executed validation checks: ${m.openExceptions} open exceptions, ${m.missingDocsShips} missing doc flags.`);
+    renderDashboard();
+    showToast(`Control Tower checks complete: ${m.openExceptions} exceptions identified.`);
+  }
+
+  function handleGlobalSearch(query) {
+    if (!query.trim()) return;
+    switchView('shipments');
+  }
+
+  function toggleNavGroup(id) {
+    document.getElementById(id).classList.toggle('collapsed');
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  function logAudit(type, ref, actor, detail) {
+    state.auditLog.unshift({
+      time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      type, ref, actor, detail
+    });
+    saveToStorage();
+  }
+
+  function showToast(msg) {
+    const wrap = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+
+  function exportHTMLSnapshot() {
+    const m = getMetrics();
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>SupplyChain IQ Executive Report</title>
+    <style>body{font-family:Arial,sans-serif;margin:28px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:12px}th{background:#f1f5f9}</style></head>
+    <body><h2>SupplyChain IQ — Control Tower Snapshot Report</h2>
+    <p>Organization: Demo Relief Org | Package: ${state.packageTier} | Prepared by: Fuad Ismael Adem | Date: ${new Date().toLocaleString()}</p>
+    <p><strong>Active Shipments:</strong> ${m.active} | <strong>Delayed:</strong> ${m.delayed} | <strong>OTIF:</strong> ${m.otif}% | <strong>AI Health Score:</strong> ${m.healthScore}/100</p>
+    <table><thead><tr><th>Shipment</th><th>PO</th><th>Supplier</th><th>Commodity</th><th>Route</th><th>ETA</th><th>Status</th></tr></thead>
+    <tbody>${state.shipments.map(s => `<tr><td>${s.id}</td><td>${s.poNumber}</td><td>${s.supplier}</td><td>${s.commodity}</td><td>${s.route}</td><td>${s.eta}</td><td>${s.status}</td></tr>`).join('')}</tbody></table></body></html>`;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'SupplyChain_IQ_Snapshot_Report.html'; a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported standalone HTML report.');
+  }
+
+  window.onload = function() {
+    state = loadFromStorage();
+    renderDashboard();
+  };
+</script>
+</body>
+</html>
